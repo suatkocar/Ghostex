@@ -527,8 +527,9 @@ impl GhostexGpuiApp {
         }
         let stage = self.islands_stage(cx);
         let content = self.islands.contents.page_opened(page);
-        if go && self.agent_show_press {
-            self.islands.agent_shown_page = Some(content.id);
+        if go {
+            // A page the user goes to themselves takes the keyboard, also one an agent showed before.
+            self.islands.agent_shown_page = self.agent_show_press.then_some(content.id);
         }
         let open = stage.read(cx).scene.lanes.place(content.id).is_some();
         match near {
