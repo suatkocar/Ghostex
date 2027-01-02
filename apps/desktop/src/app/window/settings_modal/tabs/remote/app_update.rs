@@ -1,14 +1,15 @@
 //! A saved machine's Ghostex version, its Update button and the "Keep this machine up to date" switch, drawn from the row the app sends (`remoteAppUpdateState`, apps/desktop/src/app/remote_conn/app_update.rs).
 use super::super::super::super::native_modal_kit::*;
 use super::super::super::fields::{
-    ButtonSize, ButtonVariant, icon, settings_button_sized, settings_icon_button,
-    small_switch_control,
+    ButtonSize, ButtonVariant, ITEM_GROUP, explained, icon, settings_button_sized,
+    settings_icon_button, small_switch_control,
 };
 use super::RemoteTab;
 use super::style::*;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement as _, SharedString, Styled as _, div, px,
+    AnyElement, App, Context, InteractiveElement as _, IntoElement, ParentElement as _,
+    SharedString, Styled as _, div, px,
 };
 use gpui_component::{h_flex, v_flex};
 use serde_json::{Value, json};
@@ -233,10 +234,23 @@ pub(super) fn dialog_update_section(
                 } else {
                     "Installs Ghostex updates on that computer by itself while you're away and none of its agents is working. Sessions keep running through the restart."
                 };
-                v_flex()
-                    .gap(px(2.0))
+                h_flex()
+                    .group(ITEM_GROUP)
+                    .items_center()
+                    .gap(px(8.0))
                     .child(switch)
-                    .child(detail(t, copy, true))
+                    .child(
+                        div()
+                            .text_size(px(13.0))
+                            .line_height(px(18.2))
+                            .text_color(hsla(t.foreground))
+                            .child(explained(
+                                &t.p,
+                                "remote-machine-auto-update",
+                                "Keep this machine up to date",
+                                copy,
+                            )),
+                    )
                     .into_any_element()
             }))
             .into_any_element(),

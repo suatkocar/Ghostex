@@ -13669,6 +13669,9 @@
   "Sign in to use this account again. Your chats and settings stay.": "サインインすると、このアカウントをまた使えます。チャットと設定はそのままです。",
   "Signed in as {email}": "{email} としてサインイン済み",
   "Signed in on 1 computer": "1台のコンピューターでサインイン済み",
+  "Your Ghostex version, newer releases, and the tools Ghostex installs for you, such as Hex. Kept current with Ghostex, not listed here: agent hooks and plugins, bundled skills and connectors.": "Ghostex のバージョン、新しいリリース、Hex など Ghostex がインストールするツール。Ghostex と最新の状態に保たれる、ここに表示されないもの: エージェントのフックとプラグイン、同梱のスキルとコネクター。",
+  "More information": "詳細情報",
+  "Control your agents from Grok Bot on your phone, and get their notes there.": "スマートフォンの Grok Bot からエージェントを操作し、そこで通知ノートを受け取れます。",
   "Signed in on 1 computer, nothing to do until {day}": "1台のコンピューターでサインイン済み、{day} まで何もする必要はありません",
   "Signed in on {count} computers": "{count}台のコンピューターでサインイン済み",
   "Signed in on {count} computers, nothing to do until {day}": "{count}台のコンピューターでサインイン済み、{day} まで何もする必要はありません",
@@ -13855,5 +13858,14 @@
   "{sentence} turned on": "オンにしました: {sentence}",
   "Keep mine": "自分の内容を残す",
   "This was changed or removed meanwhile.": "その間に変更または削除されました。",
-  "Keep or discard what you typed in Memory first.": "先に、「メモリ」で入力した内容を残すか破棄してください。"
+  "Keep or discard what you typed in Memory first.": "先に、「メモリ」で入力した内容を残すか破棄してください。",
+  "Usage and limits, account switching and badges, limit resets, Claude cloud sessions and ChatGPT voice are off, and Allow turns them back on.": "使用状況と上限、アカウントの切り替えとバッジ、上限リセット、Claude クラウドセッション、ChatGPT の音声はオフで、「許可」で再びオンになります。",
+  "Not allowed. Cloud boxes already running keep their copy of your Codex sign-in.": "許可されていません。すでに実行中のクラウドボックスは、Codex サインインのコピーを保持します。",
+  "Showing your dark look while you change it.": "変更中はダークの外観を表示しています。",
+  "Ghostex goes back when you flip back or leave this page.": "切り戻すか、このページを離れると元に戻ります。",
+  "Showing your light look while you change it.": "変更中はライトの外観を表示しています。",
+  "Follows Scale in General until you change it.": "変更するまでは「一般」のスケールに従います。",
+  "The sidebar, chat and Files keep their size.": "サイドバー、チャット、ファイルのサイズは変わりません。",
+  "Ghostex reminds you a month before.": "1か月前に Ghostex がお知らせします。",
+  "Extensions published to the ghostex-extensions repo. Reviewed and tested by @maddada.": "拡張機能の公開先: ghostex-extensions リポジトリ。@maddada がレビューとテストを行っています。"
 }

@@ -101,6 +101,7 @@ impl ThemeTab {
                 "theme-more-size",
                 "More size options",
                 "Scale the sidebar, chat, Files and terminal text apart",
+                None,
                 shown,
                 move |page, _window, cx| page.set_more_open(MoreGroup::Size, !open, cx),
                 cx,
@@ -208,9 +209,9 @@ impl ThemeTab {
             // A size Scale gives is nobody's change to undo.
             .modified(separately && t.values.is_modified(key));
         if !separately {
-            spec = spec.hint(
-                "Follows Scale in General until you change it. The sidebar, chat and Files keep their size.",
-            );
+            spec = spec
+                .hint("Follows Scale in General until you change it.")
+                .subtitle("The sidebar, chat and Files keep their size.");
         }
         let reset: PageAction<Self> = Rc::new(|page: &mut Self, _window, cx| {
             let default = settings_catalog()

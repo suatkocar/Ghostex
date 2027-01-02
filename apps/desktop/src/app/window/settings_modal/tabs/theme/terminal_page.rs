@@ -3,7 +3,7 @@
 //! The Terminal page (tabs/general/terminal.rs) holds a [`ThemeTab`] made for it and asks for them,
 //! so each row has one drawing whatever page it is on (CDXC:Settings 2026-12-27 in the settings
 //! catalog's general/terminal.rs).
-use super::super::super::fields::{open_picker, settings_section};
+use super::super::super::fields::{open_picker, settings_section_standing};
 use super::super::super::model::SettingsTabId;
 use super::super::super::page::PageBlock;
 use super::super::super::palette::SettingsPalette;
@@ -79,8 +79,8 @@ impl ThemeTab {
         let font = self.monospace_font_row(&t, window, cx);
         let font_size = self.terminal_font_size_row(&t, window, cx);
         let colour_rows = self.terminal_colour_rows(&t, window, cx);
-        let (note, flip) = self.terminal_colours_heading(&p, cx);
-        let colours = settings_section(&p, "Colors", note, flip, colour_rows)
+        let (about, which, flip) = self.terminal_colours_heading(&p, cx);
+        let colours = settings_section_standing(&p, "Colors", about, which, flip, colour_rows)
             .map(|section| PageBlock::section("terminalColours", section));
         TerminalPageRows {
             font,
@@ -97,25 +97,27 @@ impl ThemeTab {
         &self,
         p: &SettingsPalette,
         cx: &mut Context<Self>,
-    ) -> (Option<SharedString>, Option<AnyElement>) {
+    ) -> (
+        Option<SharedString>,
+        Option<SharedString>,
+        Option<AnyElement>,
+    ) {
         let store = self.store.read(cx);
         if !store.appearance_is_auto() {
-            return (None, None);
+            return (None, None, None);
         }
         let light = store.setup_light();
         let previewing = light != crate::app::helpers::real_system_uses_light_appearance();
-        let note = match (light, previewing) {
+        let which = match (light, previewing) {
             (false, false) => "The colors of your dark look.",
             (true, false) => "The colors of your light look.",
-            (false, true) => {
-                "Showing your dark look while you change it. Ghostex goes back when you flip back or leave this page."
-            }
-            (true, true) => {
-                "Showing your light look while you change it. Ghostex goes back when you flip back or leave this page."
-            }
+            (false, true) => "Showing your dark look while you change it.",
+            (true, true) => "Showing your light look while you change it.",
         };
         let flip = self.setup_flip_button(p, "terminal-setup-flip", cx);
-        (Some(note.into()), Some(flip))
+        let about =
+            previewing.then(|| "Ghostex goes back when you flip back or leave this page.".into());
+        (about, Some(which.into()), Some(flip))
     }
 
     /// The Pick Color dialog of the terminal's background, once its row has drawn.
