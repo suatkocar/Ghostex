@@ -157,7 +157,7 @@ async fn words_taken_away_can_be_brought_back() {
 #[tokio::test(flavor = "multi_thread")]
 async fn a_choice_picked_back_is_the_first_one_undone() {
     let panel = Panel::new();
-    for choice in [json!({ "choice": "ask" }), Value::Null] {
+    for choice in [json!({ "choice": "ask" }), json!({})] {
         panel
             .save(|draft| draft["config"]["lowUsage"] = choice, json!({}))
             .await
