@@ -541,6 +541,7 @@ impl GhostexGpuiApp {
         })
         .detach();
         cx.subscribe(&stage, |this, _, _: &KeyboardLeft, cx| {
+            this.islands.agent_shown_page = None;
             this.islands_hand_over_keyboard();
             cx.notify();
         })

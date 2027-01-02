@@ -614,6 +614,7 @@ pub(crate) fn emit_background_open_toast(
     action: &str,
     url: &str,
     agent_show: Option<String>,
+    explicit_show: bool,
 ) {
     static RECENT: std::sync::Mutex<
         Option<std::collections::HashMap<(String, String), std::time::Instant>>,
@@ -623,7 +624,7 @@ pub(crate) fn emit_background_open_toast(
         caller_session_id.to_string(),
         host.clone().unwrap_or_default(),
     );
-    if agent_show.is_none() {
+    if !explicit_show {
         let mut recent = RECENT
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());

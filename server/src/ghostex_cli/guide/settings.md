@@ -293,7 +293,7 @@ To leave the chat box with the keyboard, press Shift+Tab on a line without an in
 
 ### Agents
 
-- **Let agents open and switch pages without asking** `agentPagesOpenWithoutAsking` (boolean, default false) [not agent-writable]: When Agents open pages in is your default browser, an agent's page opens there right away instead of asking with a toast first. The same goes for an extension's view an agent opens in the side panel. Pages in Ghostex's Browser open in the background. A page or file you asked an agent to show comes to the front by itself when its project is on screen. The toast's Always button turns this on.
+- **Let agents open and switch pages without asking** `agentPagesOpenWithoutAsking` (boolean, default false) [not agent-writable]: When Agents open pages in is your default browser, an agent's page opens there right away instead of asking with a toast first. The same goes for an extension's view an agent opens in the side panel. Pages in Ghostex's Browser open in the background. A page or file you asked an agent to show comes to the front by itself when its project is on screen and it can be shown without moving you away from typing; otherwise it waits behind a Show or Open notice. The toast's Always button turns this on.
 - **Agents open pages in** `agentPreviewBrowser` (one of ask | internal-browser | system-default-browser; default ask): Where an agent opens a page it built for you, such as a website preview: the project Browser view or your default browser. Ask has the agent ask you the first time and save your answer here. The External browser switch on an agent's page toast sets this too. Option labels: ask = Ask, internal-browser = Ghostex Browser, system-default-browser = My default browser.
 ### Links
 

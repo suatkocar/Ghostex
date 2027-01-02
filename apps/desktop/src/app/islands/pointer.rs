@@ -338,6 +338,11 @@ impl IslandsStage {
                 if event.button == MouseButton::Middle && self.middle_press(tile, whole, event) {
                     return true;
                 }
+                if left {
+                    let _ = self
+                        .app
+                        .update(cx, |app, _| app.islands.agent_shown_page = None);
+                }
                 let focused = |stage: &Self| stage.scene.focused().map(|tile| tile.id);
                 let before = focused(self);
                 let whole = self.scene.press_island(tile);

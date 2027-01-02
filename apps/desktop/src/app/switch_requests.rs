@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 
 use crate::GhostexGpuiApp;
 use crate::app::helpers::{gpui_open_external_url, gpui_remote_machine_name_from_settings};
-use crate::app::model::focus_and_keyboard::ShellKeyboardOwner;
+use crate::app::model::focus_and_keyboard::{ShellFocusTarget, ShellKeyboardOwner};
 use crate::app::model::titlebar_mode::TitlebarMode;
 use crate::app::window::toast::{
     GPUI_SWITCH_REQUEST_TOAST_DURATION_MS, GPUI_SWITCH_REQUEST_TOAST_ID, GpuiAppToast,
@@ -136,6 +136,7 @@ impl GhostexGpuiApp {
         cx.defer(move |cx| {
             let _ = main_window.update(cx, |_, window, cx| {
                 let _ = app.update(cx, |app, cx| {
+                    app.agent_show_chat = None;
                     if app.gpui_app_modal_active_project_id().as_deref()
                         != show.1.project_id.as_deref()
                         || !app.agent_show_screen_ready(window, cx)
@@ -157,6 +158,7 @@ impl GhostexGpuiApp {
                             app.reveal_agent_browser_tab(project, tab_id, agent, window, cx)
                         });
                         app.agent_show_press = previous;
+                        app.agent_show_chat = None;
                         if revealed {
                             app.dismiss_matching_preview_notice(&show.1, cx);
                         } else {
@@ -173,6 +175,7 @@ impl GhostexGpuiApp {
                         )
                         .is_ok();
                     app.agent_show_press = previous;
+                    app.agent_show_chat = None;
                     if pressed {
                         app.dismiss_matching_preview_notice(&show.1, cx);
                     } else {
@@ -231,7 +234,19 @@ impl GhostexGpuiApp {
     }
 
     fn agent_show_screen_ready(&self, window: &Window, cx: &gpui::App) -> bool {
-        if self.side_panel_popped_out() {
+        if self.side_panel_popped_out()
+            || self.has_open_app_modal()
+            || self.in_window_popup_has_keyboard(window, cx)
+            || self.main_window_text_field_owns_focus(window, cx)
+        {
+            return false;
+        }
+        if !self.islands_on()
+            && (self.shell_focus == ShellFocusTarget::ProjectEditorSurface(TitlebarMode::SideChat)
+                || (self.shell_focus == ShellFocusTarget::CommandPane
+                    && self.command_pane.focused_group_dock()
+                        == Some(crate::app::model::command_pane_docks::CommandPaneDock::View)))
+        {
             return false;
         }
         if self.islands_on() {

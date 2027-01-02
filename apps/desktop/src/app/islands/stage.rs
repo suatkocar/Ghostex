@@ -450,6 +450,13 @@ impl IslandsStage {
         self.announce(cx);
     }
 
+    /// Keeps `content` and `by` whole in view together when there is room.
+    pub(super) fn show_with(&mut self, content: ContentId, by: ContentId, cx: &mut Context<Self>) {
+        self.catch_up();
+        self.scene.show_with(content, by);
+        self.nudge(cx);
+    }
+
     /// Puts it in a tab right behind the one of `by`.
     pub(super) fn open_tab_behind(
         &mut self,
