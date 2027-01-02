@@ -658,11 +658,39 @@ fn followed_banner(p: &SettingsPalette, text: String, _offline: bool) -> AnyElem
 #[cfg(all(test, feature = "modal-demo-snapshot"))]
 mod tests {
     use super::*;
+    use gpui::{AppContext as _, Context, Render};
 
-    /// Why something couldn't be read, under a page's title and beside a section's.
+    /// A page's own title and a section's, and under or beside them why something couldn't be read.
+    /// A view, as in the app: the (i) after a title keeps its state with the view it stands in.
+    struct Headings {
+        p: SettingsPalette,
+        unread: bool,
+    }
+
+    impl Render for Headings {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            use super::super::fields::settings_section_unread;
+            let p = self.p;
+            let unread = self.unread;
+            let error = || unread.then(|| div().h(px(19.0)).w_full().into_any_element());
+            let part = |name: &'static str| div().debug_selector(move || name.into());
+            let section = settings_section_unread(
+                &p,
+                "Tools",
+                Some("What they are for.".into()),
+                error(),
+                None,
+                vec![div().h(px(40.0)).into_any_element()],
+            );
+            v_flex()
+                .w_full()
+                .child(part("head").child(own_header(SettingsTabId::Agents, &p, error(), false)))
+                .child(part("section").children(section))
+        }
+    }
+
     #[gpui::test]
     fn an_error_that_comes_late_moves_nothing(cx: &mut gpui::TestAppContext) {
-        use super::super::fields::settings_section_unread;
         let (store, _host) = super::super::tabs::sync::tests::settings(cx);
         let p = store.read_with(cx, |store, _| store.palette());
         let cx = cx.add_empty_window();
@@ -670,27 +698,7 @@ mod tests {
             cx.draw(
                 gpui::Point::default(),
                 gpui::size(px(500.0), px(600.0)),
-                move |_, _| {
-                    let error = || unread.then(|| div().h(px(19.0)).w_full().into_any_element());
-                    let part = |name: &'static str| div().debug_selector(move || name.into());
-                    let section = settings_section_unread(
-                        &p,
-                        "Tools",
-                        Some("What they are for.".into()),
-                        error(),
-                        None,
-                        vec![div().h(px(40.0)).into_any_element()],
-                    );
-                    v_flex()
-                        .w_full()
-                        .child(part("head").child(own_header(
-                            SettingsTabId::Agents,
-                            &p,
-                            error(),
-                            false,
-                        )))
-                        .child(part("section").children(section))
-                },
+                move |_, cx| cx.new(|_| Headings { p, unread }).into_any_element(),
             );
             ["head", "section"].map(|name| cx.debug_bounds(name).expect("drawn").size.height)
         };
