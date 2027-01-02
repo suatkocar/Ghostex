@@ -923,7 +923,7 @@ pub struct GhostexGpuiApp {
     /// An agent's `--show` request is being pressed by the app: the keyboard stays where it is
     /// (CDXC:SwitchRequests 2026-12-31).
     pub(crate) agent_show_press: bool,
-    /// The chat with the keyboard when an agent's `--show` opens a page in Flow: the page and it
+    /// The chat with the keyboard when an agent's `--show` opens a page or file in Flow: that and it
     /// are both kept in view (`Scene::show_with`).
     pub(crate) agent_show_chat: Option<ghostex_islands_core::ContentId>,
     /// The composited terminal the keyboard router currently treats as owner, with the native root it was claimed on, so a terminal that stops rendering can be released.

@@ -283,6 +283,10 @@ impl GhostexGpuiApp {
                             }
                             let previous_press = this.agent_show_press;
                             this.agent_show_press = keep_keyboard;
+                            if keep_keyboard && this.islands_on() {
+                                this.agent_show_chat =
+                                    this.island_chat_with_composer_focus(window, cx);
+                            }
                             this.open_browser_url_from_renderer_command(
                                 GpuiSidebarOpenBrowserUrlMessage {
                                     url,
@@ -300,6 +304,7 @@ impl GhostexGpuiApp {
                                 cx,
                             );
                             this.agent_show_press = previous_press;
+                            this.agent_show_chat = None;
                         }
                     }
                 }

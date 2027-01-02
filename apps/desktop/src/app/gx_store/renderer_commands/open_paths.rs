@@ -204,11 +204,13 @@ impl GhostexGpuiApp {
                     this.agent_show_press = true;
                     if in_flow {
                         this.islands.keys_stay = true;
+                        this.agent_show_chat = this.island_chat_with_composer_focus(window, cx);
                     }
                 }
                 this.perform_cli_open_plan(plan, agent_show, window, cx);
                 if keep_keyboard {
                     this.agent_show_press = previous_press;
+                    this.agent_show_chat = None;
                     if in_flow {
                         let weak = cx.entity().downgrade();
                         cx.defer(move |cx| {

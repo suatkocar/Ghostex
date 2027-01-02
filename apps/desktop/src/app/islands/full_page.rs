@@ -159,10 +159,18 @@ impl GhostexGpuiApp {
         }
         // The strip changes once the app is done working for this project.
         let project = self.view_scope().and_then(|scope| scope.project.clone());
+        // An agent's `--show` of a file keeps the chat the user types in on screen too.
+        let chat = self.agent_show_chat.filter(|_| self.agent_show_press);
         let app = cx.weak_entity();
         cx.defer(move |cx| {
             let _ = app.update(cx, |app, cx| {
-                app.islands_show_view_of(mode, project, None, cx);
+                app.islands_show_view_of(mode, project.clone(), None, cx);
+                if let Some(chat) = chat
+                    && let Some(view) = app.islands_view_in_strip(mode, project.as_deref(), cx)
+                {
+                    let stage = app.islands_stage(cx);
+                    stage.update(cx, |stage, cx| stage.show_with(view, chat, cx));
+                }
                 cx.notify();
             });
         });

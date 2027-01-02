@@ -451,4 +451,20 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn a_shown_page_and_the_chat_typed_in_are_both_in_view() {
+        let column = |content| Column::new(vec![Tile::new(&[content], 0, 1.0)], Width::Auto);
+        let (typing, shown) = (ContentId(1), ContentId(9));
+        // The new page opens beside another pane, left of the chat.
+        let mut scene = scene(vec![column(page(2)), column(chat(1))], 1400.0);
+        let at = scene.lanes.place(typing).unwrap();
+        scene.act(Action::SelectTab(at.tile, at.tab));
+        let place = AutoShowPlace::NewColumn(Some(ContentId(2)));
+        assert!(scene.auto_show_keeps_chat(Some(typing), place));
+        scene.open_beside(page(9), Some(ContentId(2)), true);
+        assert!(!scene.in_view(typing));
+        scene.show_with(shown, typing);
+        assert!(scene.in_view(typing) && scene.in_view(shown));
+    }
 }
