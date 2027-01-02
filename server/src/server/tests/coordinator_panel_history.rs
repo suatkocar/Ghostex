@@ -120,6 +120,54 @@ async fn every_change_of_the_user_is_listed_and_undone_by_itself() {
     assert!(panel.read().await["draft"]["config"]["stepLines"].is_null());
 }
 
+/// Each of these was added in the panel and is taken away again: that is no Undo of the first, it
+/// has one of its own.
+#[tokio::test(flavor = "multi_thread")]
+async fn words_taken_away_can_be_brought_back() {
+    let panel = Panel::new();
+    let with = |draft: &mut Value| {
+        draft["goal"] = json!("Ship the shop");
+        draft["memory"] = json!(["Photos come from Mia", "Deploys go out on Tuesdays"]);
+        draft["config"]["workerRules"] = json!("Say what you tested");
+    };
+    panel.save(with, json!({})).await.expect("the words");
+    let without = |draft: &mut Value| {
+        draft["goal"] = json!("");
+        draft["memory"] = json!(["Photos come from Mia"]);
+        draft["config"]["workerRules"] = Value::Null;
+    };
+    let saved = panel.save(without, json!({})).await.expect("none");
+    let list = texts(&saved);
+    assert_eq!(list.len(), 7, "{list:?}");
+    let gone = saved["history"].as_array().expect("history")[..3].to_vec();
+    for row in &gone {
+        assert_eq!(row["canUndo"], true, "{row}");
+        panel.undo(&row["number"]).await.expect("undo");
+    }
+    let draft = panel.read().await["draft"].clone();
+    assert_eq!(draft["goal"], "Ship the shop");
+    assert_eq!(
+        draft["memory"],
+        json!(["Photos come from Mia", "Deploys go out on Tuesdays"])
+    );
+    assert_eq!(draft["config"]["workerRules"], "Say what you tested");
+}
+
+/// A choice that is picked back is the first one undone, not another change.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_choice_picked_back_is_the_first_one_undone() {
+    let panel = Panel::new();
+    for choice in [json!({ "choice": "ask" }), Value::Null] {
+        panel
+            .save(|draft| draft["config"]["lowUsage"] = choice, json!({}))
+            .await
+            .expect("choice");
+    }
+    let view = panel.read().await;
+    assert_eq!(texts(&view).len(), 1);
+    assert_eq!(view["history"][0]["undoneBy"], "you");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn undo_never_takes_back_what_changed_since() {
     let panel = Panel::new();

@@ -13,8 +13,7 @@ use super::settings_modal::{
 use super::work_kinds::{WorkKinds, WorkKindsEvent, kinds_of, same_kind, same_models};
 use crate::app::{gx_store::gx_rpc, model::GpuiRemoteGxserverRequestTarget};
 use gpui::{
-    App, AppContext as _, Context, Entity, FocusHandle, ScrollHandle, SharedString, Subscription,
-    Window, px,
+    App, AppContext as _, Context, Entity, FocusHandle, ScrollHandle, Subscription, Window, px,
 };
 use gpui_component::input::{InputEvent, Position, TextareaState};
 use row_changes::{Overtaken, Place, RowChange, after_save, note, sending, without_overtaken};

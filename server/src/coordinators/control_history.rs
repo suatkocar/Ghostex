@@ -699,8 +699,26 @@ pub(super) fn note(
     push(db, k, text, OVERVIEW, author, pieces)
 }
 
+/// Whether this takes away words the user wrote and leaves none in their place. What is only
+/// chosen from a list is picked again in a moment; words are gone.
+fn takes_words(piece: &Piece) -> bool {
+    let chosen = match piece.part.as_str() {
+        "/config/work" => piece.from["only"] != json!(true),
+        part => [
+            "/config/lowUsage",
+            "/config/computerRules",
+            "/config/mode",
+            "/config/continueWorkers",
+            "/config/closeFinished",
+        ]
+        .contains(&part),
+    };
+    !chosen && (piece.to.is_null() || piece.to == json!(""))
+}
+
 /// A change that puts back exactly what the one before it changed takes that one back: the list
-/// says Undone there, not the same thing twice.
+/// says Undone there, not the same thing twice. Not where it takes words away: a note that was
+/// added once and is removed now could not be brought back, since what is undone has no Undo.
 fn note_one(
     db: &Connection,
     k: &SessionKey,
@@ -710,7 +728,8 @@ fn note_one(
 ) -> Result<()> {
     let mut edits = read_edits(db, k)?;
     let last = edits.iter_mut().rev().find(|edit| {
-        edit.undone_at.is_empty()
+        !takes_words(&piece)
+            && edit.undone_at.is_empty()
             && edit.pieces.iter().any(|old| {
                 old.part == piece.part && old.id == piece.id && same(&old.to, &piece.from)
             })

@@ -8,7 +8,7 @@ use crate::app::window::coordinator_control::{
 };
 use crate::app::window::*;
 use crate::*;
-use ghostex_gx_core::{MachineId, SessionKey};
+use ghostex_gx_core::SessionKey;
 use serde_json::{Value, json};
 use std::rc::Rc;
 

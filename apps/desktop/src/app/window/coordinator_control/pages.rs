@@ -1073,7 +1073,7 @@ impl ControlPanel {
                 .map(|agent| SettingOption {
                     label: ghostex_i18n::tr_args(
                         "{agent}, matched by kind",
-                        &[("agent", &agent_name(&text(&agent["name"])))],
+                        &[("agent", agent_name(&text(&agent["name"])))],
                     ),
                     value: text(&agent["agentId"]),
                 })
