@@ -8,7 +8,8 @@ use super::RemoteTab;
 use super::style::*;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement as _, SharedString, Styled as _, div, px,
+    AnyElement, App, Context, InteractiveElement as _, IntoElement, ParentElement as _,
+    SharedString, Styled as _, div, px,
 };
 use gpui_component::{h_flex, v_flex};
 use serde_json::{Value, json};
