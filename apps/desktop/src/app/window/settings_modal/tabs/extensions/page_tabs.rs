@@ -76,7 +76,9 @@ impl PageTab {
             PageTab::Installed => Some(
                 "Extensions you installed, and Collab, which Ghostex downloads when you turn it on.",
             ),
-            PageTab::Community => Some("Reviewed and tested by @maddada."),
+            PageTab::Community => Some(
+                "Extensions published to the ghostex-extensions repo. Reviewed and tested by @maddada.",
+            ),
             PageTab::Experimental => Some("Early features. Most are off until you turn them on."),
         }
     }

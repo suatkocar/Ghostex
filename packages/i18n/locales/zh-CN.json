@@ -13673,7 +13673,6 @@
   "Signed in on 1 computer": "已在 1 台电脑上登录",
   "Your Ghostex version, newer releases, and the tools Ghostex installs for you, such as Hex. Kept current with Ghostex, not listed here: agent hooks and plugins, bundled skills and connectors.": "你的 Ghostex 版本、更新的发布版本，以及 Ghostex 为你安装的工具，例如 Hex。与 Ghostex 保持同步，不在此列出：智能体钩子和插件、内置技能和连接器。",
   "More information": "更多信息",
-  "Reviewed and tested by @maddada.": "由 @maddada 审核和测试。",
   "Control your agents from Grok Bot on your phone, and get their notes there.": "通过手机上的 Grok Bot 控制你的智能体，并在那里接收它们的消息。",
   "Signed in on 1 computer, nothing to do until {day}": "已在 1 台电脑上登录，{day} 之前无需操作",
   "Signed in on {count} computers": "已在 {count} 台电脑上登录",
@@ -13861,5 +13860,14 @@
   "{sentence} turned on": "已开启：{sentence}",
   "Keep mine": "保留我的内容",
   "This was changed or removed meanwhile.": "此内容在此期间已被更改或移除。",
-  "Keep or discard what you typed in Memory first.": "请先保留或放弃您在“记忆”中输入的内容。"
+  "Keep or discard what you typed in Memory first.": "请先保留或放弃您在“记忆”中输入的内容。",
+  "Usage and limits, account switching and badges, limit resets, Claude cloud sessions and ChatGPT voice are off, and Allow turns them back on.": "用量与限额、账户切换与徽章、限额重置、Claude 云端会话和 ChatGPT 语音均已关闭，点击允许可重新开启。",
+  "Not allowed. Cloud boxes already running keep their copy of your Codex sign-in.": "不允许。已在运行的云端 Box 会保留其持有的 Codex 登录副本。",
+  "Showing your dark look while you change it.": "更改期间显示深色外观。",
+  "Ghostex goes back when you flip back or leave this page.": "切换回去或离开此页面后 Ghostex 会还原。",
+  "Showing your light look while you change it.": "更改期间显示浅色外观。",
+  "Follows Scale in General until you change it.": "在你更改之前，跟随“通用”中的缩放。",
+  "The sidebar, chat and Files keep their size.": "侧边栏、聊天和文件保持原有大小。",
+  "Ghostex reminds you a month before.": "Ghostex 会提前一个月提醒你。",
+  "Extensions published to the ghostex-extensions repo. Reviewed and tested by @maddada.": "扩展发布到 ghostex-extensions 仓库。由 @maddada 审核和测试。"
 }

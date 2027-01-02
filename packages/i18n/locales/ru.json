@@ -13670,7 +13670,6 @@
   "Signed in on 1 computer": "Вход выполнен на 1 компьютере",
   "Your Ghostex version, newer releases, and the tools Ghostex installs for you, such as Hex. Kept current with Ghostex, not listed here: agent hooks and plugins, bundled skills and connectors.": "Ваша версия Ghostex, более новые релизы и инструменты, которые Ghostex устанавливает для вас, например Hex. Поддерживается в актуальном состоянии вместе с Ghostex, здесь не перечислено: хуки и плагины агентов, встроенные навыки и коннекторы.",
   "More information": "Подробнее",
-  "Reviewed and tested by @maddada.": "Проверены и протестированы @maddada.",
   "Control your agents from Grok Bot on your phone, and get their notes there.": "Управляйте агентами через Grok Bot на телефоне и получайте там их заметки.",
   "Signed in on 1 computer, nothing to do until {day}": "Вход выполнен на 1 компьютере, ничего не нужно делать до {day}",
   "Signed in on {count} computers": "Вход выполнен на компьютерах: {count}",
@@ -13858,5 +13857,14 @@
   "{sentence} turned on": "Включено: {sentence}",
   "Keep mine": "Оставить моё",
   "This was changed or removed meanwhile.": "Тем временем это изменили или удалили.",
-  "Keep or discard what you typed in Memory first.": "Сначала оставьте или отбросьте то, что вы ввели в разделе «Память»."
+  "Keep or discard what you typed in Memory first.": "Сначала оставьте или отбросьте то, что вы ввели в разделе «Память».",
+  "Usage and limits, account switching and badges, limit resets, Claude cloud sessions and ChatGPT voice are off, and Allow turns them back on.": "Использование и лимиты, переключение аккаунтов и значки, сбросы лимитов, облачные сессии Claude и голос ChatGPT выключены, а «Разрешить» включает их снова.",
+  "Not allowed. Cloud boxes already running keep their copy of your Codex sign-in.": "Не разрешено. Уже запущенные облачные боксы сохраняют свою копию вашего входа в Codex.",
+  "Showing your dark look while you change it.": "Пока вы меняете тёмное оформление, показано оно.",
+  "Ghostex goes back when you flip back or leave this page.": "Ghostex вернётся, когда вы переключите обратно или уйдёте со страницы.",
+  "Showing your light look while you change it.": "Пока вы меняете светлое оформление, показано оно.",
+  "Follows Scale in General until you change it.": "Следует «Масштабу» из «Основные», пока вы это не измените.",
+  "The sidebar, chat and Files keep their size.": "Боковая панель, чат и «Файлы» сохраняют свой размер.",
+  "Ghostex reminds you a month before.": "Ghostex напомнит за месяц.",
+  "Extensions published to the ghostex-extensions repo. Reviewed and tested by @maddada.": "Расширения, опубликованные в репозитории ghostex-extensions. Проверены и протестированы @maddada."
 }

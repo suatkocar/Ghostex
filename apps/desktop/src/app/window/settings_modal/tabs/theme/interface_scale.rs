@@ -209,9 +209,9 @@ impl ThemeTab {
             // A size Scale gives is nobody's change to undo.
             .modified(separately && t.values.is_modified(key));
         if !separately {
-            spec = spec.subtitle(
-                "Follows Scale in General until you change it. The sidebar, chat and Files keep their size.",
-            );
+            spec = spec
+                .hint("Follows Scale in General until you change it.")
+                .subtitle("The sidebar, chat and Files keep their size.");
         }
         let reset: PageAction<Self> = Rc::new(|page: &mut Self, _window, cx| {
             let default = settings_catalog()

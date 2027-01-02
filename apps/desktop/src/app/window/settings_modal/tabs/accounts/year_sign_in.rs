@@ -1535,16 +1535,16 @@ impl AccountsTab {
             );
         }
         let many = answer.computers.len() > 1;
+        // In view: the rows leave out the day all of them share.
+        let until = everyone.map(|day| tr_args("Until {day}", &[("day", &day)]));
         let mut parts = vec![self.year_heading(
             p,
             title,
-            None,
-            match everyone {
-                Some(day) => tr_args(
-                    "Until {day}. Ghostex reminds you a month before.",
-                    &[("day", &day)],
-                ),
-                None => "Approve an account and it stays signed in for a year.".to_string(),
+            until.as_deref(),
+            if until.is_some() {
+                "Ghostex reminds you a month before."
+            } else {
+                "Approve an account and it stays signed in for a year."
             },
         )];
         parts.extend(

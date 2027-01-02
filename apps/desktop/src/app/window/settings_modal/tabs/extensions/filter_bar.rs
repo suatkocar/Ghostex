@@ -350,7 +350,7 @@ impl ExtensionsTab {
                             .child(div().flex_shrink_0().w(px(18.0)).children(about.map(
                                 |about| {
                                     InfoIcon::new(p, "extensions-page-tab-about", about)
-                                        .label(tab.label())
+                                        .label(tr_text(tab.label()))
                                         .below(TAB_ABOUT_WIDTH)
                                 },
                             ))),

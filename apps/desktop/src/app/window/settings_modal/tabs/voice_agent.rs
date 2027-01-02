@@ -138,7 +138,7 @@ impl Provider {
     }
 }
 
-/// What stands under a key field.
+/// What a key field's (i) says: where to get one, and that the other page uses it too (Q1711).
 #[derive(Clone, Copy)]
 pub(super) struct KeyHint<'a> {
     pub(super) text: &'a str,
@@ -999,7 +999,10 @@ impl VoiceAgentTab {
             p,
             row_key,
             // Under the picker that needs it: Provider here, Engine on Dictation.
-            RowSpec::new(title).wide().dependent(),
+            RowSpec::new(title)
+                .description(hint.text.to_string())
+                .wide()
+                .dependent(),
             None,
             control,
             cx,

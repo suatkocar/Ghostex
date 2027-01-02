@@ -13666,7 +13666,6 @@
   "Signed in on 1 computer": "Sudah masuk di 1 komputer",
   "Your Ghostex version, newer releases, and the tools Ghostex installs for you, such as Hex. Kept current with Ghostex, not listed here: agent hooks and plugins, bundled skills and connectors.": "Versi Ghostex Anda, rilis yang lebih baru, dan alat yang dipasang Ghostex untuk Anda, seperti Hex. Terus mutakhir bersama Ghostex, tidak dicantumkan di sini: hook dan plugin agen, skill bawaan, dan konektor.",
   "More information": "Informasi selengkapnya",
-  "Reviewed and tested by @maddada.": "Ditinjau dan diuji oleh @maddada.",
   "Control your agents from Grok Bot on your phone, and get their notes there.": "Kendalikan agen Anda dari Grok Bot di ponsel Anda, dan terima catatannya di sana.",
   "Signed in on 1 computer, nothing to do until {day}": "Sudah masuk di 1 komputer, tidak perlu apa-apa sampai {day}",
   "Signed in on {count} computers": "Sudah masuk di {count} komputer",
@@ -13854,5 +13853,14 @@
   "{sentence} turned on": "Dinyalakan: {sentence}",
   "Keep mine": "Simpan milik saya",
   "This was changed or removed meanwhile.": "Ini diubah atau dihapus sementara itu.",
-  "Keep or discard what you typed in Memory first.": "Simpan atau buang dulu yang Anda ketik di Memori."
+  "Keep or discard what you typed in Memory first.": "Simpan atau buang dulu yang Anda ketik di Memori.",
+  "Usage and limits, account switching and badges, limit resets, Claude cloud sessions and ChatGPT voice are off, and Allow turns them back on.": "Penggunaan dan batas, peralihan akun dan lencana, reset batas, sesi cloud Claude, dan suara ChatGPT mati, dan Izinkan menyalakannya kembali.",
+  "Not allowed. Cloud boxes already running keep their copy of your Codex sign-in.": "Tidak diizinkan. Box cloud yang sudah berjalan mempertahankan salinan login Codex Anda.",
+  "Showing your dark look while you change it.": "Menampilkan tampilan gelap Anda selagi Anda mengubahnya.",
+  "Ghostex goes back when you flip back or leave this page.": "Ghostex kembali saat Anda membalik lagi atau meninggalkan halaman ini.",
+  "Showing your light look while you change it.": "Menampilkan tampilan terang Anda selagi Anda mengubahnya.",
+  "Follows Scale in General until you change it.": "Mengikuti Skala di Umum sampai Anda mengubahnya.",
+  "The sidebar, chat and Files keep their size.": "Bilah sisi, chat, dan File tetap pada ukurannya.",
+  "Ghostex reminds you a month before.": "Ghostex mengingatkan Anda sebulan sebelumnya.",
+  "Extensions published to the ghostex-extensions repo. Reviewed and tested by @maddada.": "Ekstensi yang diterbitkan ke repo ghostex-extensions. Ditinjau dan diuji oleh @maddada."
 }

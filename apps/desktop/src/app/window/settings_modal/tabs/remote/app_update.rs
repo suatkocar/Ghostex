@@ -1,8 +1,8 @@
 //! A saved machine's Ghostex version, its Update button and the "Keep this machine up to date" switch, drawn from the row the app sends (`remoteAppUpdateState`, apps/desktop/src/app/remote_conn/app_update.rs).
 use super::super::super::super::native_modal_kit::*;
 use super::super::super::fields::{
-    ButtonSize, ButtonVariant, InfoIcon, icon, settings_button_sized, settings_icon_button,
-    small_switch_control,
+    ButtonSize, ButtonVariant, ITEM_GROUP, explained, icon, settings_button_sized,
+    settings_icon_button, small_switch_control,
 };
 use super::RemoteTab;
 use super::style::*;
@@ -234,11 +234,21 @@ pub(super) fn dialog_update_section(
                     "Installs Ghostex updates on that computer by itself while you're away and none of its agents is working. Sessions keep running through the restart."
                 };
                 h_flex()
-                    .gap(px(6.0))
+                    .group(ITEM_GROUP)
+                    .items_center()
+                    .gap(px(8.0))
                     .child(switch)
                     .child(
-                        InfoIcon::new(&t.p, "remote-machine-auto-update-about", copy)
-                            .label(ghostex_i18n::tr("Keep this machine up to date")),
+                        div()
+                            .text_size(px(13.0))
+                            .line_height(px(18.2))
+                            .text_color(hsla(t.foreground))
+                            .child(explained(
+                                &t.p,
+                                "remote-machine-auto-update",
+                                "Keep this machine up to date",
+                                copy,
+                            )),
                     )
                     .into_any_element()
             }))

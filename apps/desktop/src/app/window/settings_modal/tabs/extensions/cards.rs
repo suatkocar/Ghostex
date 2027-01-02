@@ -424,18 +424,21 @@ pub(crate) fn grid_card(p: &SettingsPalette, spec: GridCardSpec) -> AnyElement {
             .text_color(hsla(color))
             .child(crate::app::window::native_modal_kit::tr_text(text))
     };
-    // One line tall: in a narrow card what doesn't fit beside the name goes to a second line, which
-    // is cut off, so the badge gives way and never the name.
-    let title_line = h_flex()
-        .w_full()
+    let info = (!tooltip.is_empty()).then(|| {
+        keep_press(div(), opens).flex_shrink_0().child(
+            InfoIcon::new(
+                p,
+                SharedString::from(format!("extension-card-description-{}", spec.id)),
+                tooltip,
+            )
+            .label(spec.title.clone())
+            .in_group(group.clone()),
+        )
+    });
+    // A long name is shortened before its (i), which has to stay in reach.
+    let titled = h_flex()
         .min_w_0()
-        .h(px(if spec.source_url.is_some() {
-            22.0
-        } else {
-            20.0
-        }))
-        .flex_wrap()
-        .overflow_hidden()
+        .max_w_full()
         .items_center()
         .gap(px(6.0))
         .child(
@@ -468,6 +471,22 @@ pub(crate) fn grid_card(p: &SettingsPalette, spec: GridCardSpec) -> AnyElement {
                 })
                 .child(spec.title.clone()),
         )
+        .children(info);
+    // One line tall: in a narrow card what doesn't fit beside the name goes to a second line, which
+    // is cut off, so the badge gives way and never the name.
+    let title_line = h_flex()
+        .w_full()
+        .min_w_0()
+        .h(px(if spec.source_url.is_some() {
+            22.0
+        } else {
+            20.0
+        }))
+        .flex_wrap()
+        .overflow_hidden()
+        .items_center()
+        .gap(px(6.0))
+        .child(titled)
         .children(spec.badge.map(|badge| {
             div()
                 .flex_shrink_0()
@@ -499,20 +518,7 @@ pub(crate) fn grid_card(p: &SettingsPalette, spec: GridCardSpec) -> AnyElement {
         }))
         .children(spec.source_url.map(|url| {
             github_source_button(p, format!("extension-card-github-{}", spec.id), url, 14.0)
-        }))
-        .when(!tooltip.is_empty(), |this| {
-            this.child(
-                keep_press(div(), opens).flex_shrink_0().child(
-                    InfoIcon::new(
-                        p,
-                        SharedString::from(format!("extension-card-description-{}", spec.id)),
-                        tooltip,
-                    )
-                    .label(spec.title.clone())
-                    .in_group(group.clone()),
-                ),
-            )
-        });
+        }));
     v_flex()
         .id(SharedString::from(format!("extension-card-{}", spec.id)))
         .group(group.clone())

@@ -79,8 +79,11 @@ impl ExtensionsTab {
             on_back,
             cx,
         );
-        let info = (!description.is_empty() && description != title)
-            .then(|| InfoIcon::new(p, "extension-detail-about", description).label(title.clone()));
+        // In view here: it is what the page is about, and as long as its author made it.
+        let description = div()
+            .child(crate::app::window::native_modal_kit::tr_text(description))
+            .into_any_element();
+        let description = self.said_or_unread(p, description, cx);
         h_flex()
             .w_full()
             .items_start()
@@ -104,7 +107,6 @@ impl ExtensionsTab {
                                     .text_color(hsla(p.foreground))
                                     .child(title),
                             )
-                            .children(info)
                             .children(source_url.map(|url| {
                                 super::cards::github_source_button(
                                     p,
@@ -114,7 +116,15 @@ impl ExtensionsTab {
                                 )
                             })),
                     )
-                    .children(self.render_unread_line(p, cx)),
+                    .child(
+                        div()
+                            .mt(px(4.0))
+                            .max_w(px(768.0))
+                            .text_size(px(13.0))
+                            .line_height(px(21.13))
+                            .text_color(hsla(p.muted))
+                            .child(description),
+                    ),
             )
             .into_any_element()
     }

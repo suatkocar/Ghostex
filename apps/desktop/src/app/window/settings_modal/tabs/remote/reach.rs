@@ -368,10 +368,12 @@ fn fallback_row(
     } else {
         "While this is off, your computers need Tailscale to reach each other."
     };
-    let spec = RowSpec::new(EASY_FALLBACK)
-        .description(EASY_FALLBACK_INFO)
-        .subtitle(now)
-        .coming(coming);
+    let spec = RowSpec::new(EASY_FALLBACK).description(EASY_FALLBACK_INFO);
+    let spec = if coming {
+        spec.hint_coming(now).coming(true)
+    } else {
+        spec.hint(now)
+    };
     let row = editor_switch_row(&t.p, "easyConnectFallback", spec, switch);
     if fallback.error.is_empty() {
         return Some(row);

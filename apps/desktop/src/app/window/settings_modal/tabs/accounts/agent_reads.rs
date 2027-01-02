@@ -26,7 +26,9 @@ const OUTSIDE_CHATS: &str = "readChatsOutsideGhostex";
 const SIGN_INS_TITLE: &str = "Claude and Codex sign-ins";
 const ASK_LINE: &str = "Ghostex reads them to show your usage and limits, switch accounts when one hits its limit, claim free limit resets, open Claude cloud sessions and use ChatGPT for voice.";
 const DETAILS_LINE: &str = "It reads the sign-in files Claude Code and Codex keep, the copies Claude Swap and Codex Swap save and, on a Mac, their Keychain items. They go to Anthropic or OpenAI, and your Codex sign-in also to your cloud boxes.";
-const DENIED_LINE: &str = "Not allowed. Usage and limits, account switching and badges, limit resets, Claude cloud sessions and ChatGPT voice are off, and Allow turns them back on. Cloud boxes already running keep their copy of your Codex sign-in.";
+const DENIED_ABOUT: &str = "Usage and limits, account switching and badges, limit resets, Claude cloud sessions and ChatGPT voice are off, and Allow turns them back on.";
+const DENIED_LINE: &str =
+    "Not allowed. Cloud boxes already running keep their copy of your Codex sign-in.";
 const OUTSIDE_CHATS_LINE: &str = "Include these chats in search, import and usage history.";
 
 /// The choice saved in the synced `agentSignIns`: `None` until someone picks Allow or Don't allow.
@@ -163,9 +165,9 @@ impl AccountsTab {
             Some(false) if !changing => settings_list_item_wrapped_with_icon(
                 p,
                 icon,
-                explained(p, "agent-sign-ins", SIGN_INS_TITLE, DENIED_LINE),
+                explained(p, "agent-sign-ins", SIGN_INS_TITLE, DENIED_ABOUT),
                 div()
-                    .child(ghostex_i18n::tr("Not allowed"))
+                    .child(ghostex_i18n::tr(DENIED_LINE))
                     .into_any_element(),
                 Some(change(cx)),
             ),

@@ -79,8 +79,8 @@ impl ThemeTab {
         let font = self.monospace_font_row(&t, window, cx);
         let font_size = self.terminal_font_size_row(&t, window, cx);
         let colour_rows = self.terminal_colour_rows(&t, window, cx);
-        let (about, preview, flip) = self.terminal_colours_heading(&p, cx);
-        let colours = settings_section_standing(&p, "Colors", about, preview, flip, colour_rows)
+        let (about, which, flip) = self.terminal_colours_heading(&p, cx);
+        let colours = settings_section_standing(&p, "Colors", about, which, flip, colour_rows)
             .map(|section| PageBlock::section("terminalColours", section));
         TerminalPageRows {
             font,
@@ -108,19 +108,16 @@ impl ThemeTab {
         }
         let light = store.setup_light();
         let previewing = light != crate::app::helpers::real_system_uses_light_appearance();
-        let about = match (light, previewing) {
+        let which = match (light, previewing) {
             (false, false) => "The colors of your dark look.",
             (true, false) => "The colors of your light look.",
-            (false, true) => {
-                "Showing your dark look while you change it. Ghostex goes back when you flip back or leave this page."
-            }
-            (true, true) => {
-                "Showing your light look while you change it. Ghostex goes back when you flip back or leave this page."
-            }
+            (false, true) => "Showing your dark look while you change it.",
+            (true, true) => "Showing your light look while you change it.",
         };
         let flip = self.setup_flip_button(p, "terminal-setup-flip", cx);
-        let preview = previewing.then(|| "Preview".into());
-        (Some(about.into()), preview, Some(flip))
+        let about =
+            previewing.then(|| "Ghostex goes back when you flip back or leave this page.".into());
+        (about, Some(which.into()), Some(flip))
     }
 
     /// The Pick Color dialog of the terminal's background, once its row has drawn.
