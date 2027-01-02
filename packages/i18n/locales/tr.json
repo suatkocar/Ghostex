@@ -13666,6 +13666,9 @@
   "Sign in to use this account again. Your chats and settings stay.": "Bu hesabı yeniden kullanmak için oturum açın. Sohbetleriniz ve ayarlarınız kalır.",
   "Signed in as {email}": "{email} olarak oturum açıldı",
   "Signed in on 1 computer": "1 bilgisayarda oturum açık",
+  "Your Ghostex version, newer releases, and the tools Ghostex installs for you, such as Hex. Kept current with Ghostex, not listed here: agent hooks and plugins, bundled skills and connectors.": "Ghostex sürümünüz, daha yeni sürümler ve Ghostex'in sizin için kurduğu Hex gibi araçlar. Ghostex ile güncel tutulur, burada listelenmez: ajan kancaları ve eklentileri, paketlenmiş beceriler ve bağlayıcılar.",
+  "More information": "Daha fazla bilgi",
+  "Control your agents from Grok Bot on your phone, and get their notes there.": "Ajanlarınızı telefonunuzdaki Grok Bot'tan yönetin ve notlarını orada alın.",
   "Signed in on 1 computer, nothing to do until {day}": "1 bilgisayarda oturum açık, {day} tarihine kadar yapılacak bir şey yok",
   "Signed in on {count} computers": "{count} bilgisayarda oturum açık",
   "Signed in on {count} computers, nothing to do until {day}": "{count} bilgisayarda oturum açık, {day} tarihine kadar yapılacak bir şey yok",
@@ -13852,5 +13855,14 @@
   "{sentence} turned on": "Açıldı: {sentence}",
   "Keep mine": "Benimkini koru",
   "This was changed or removed meanwhile.": "Bu sırada değiştirildi ya da kaldırıldı.",
-  "Keep or discard what you typed in Memory first.": "Önce Bellek'te yazdıklarınızı koruyun ya da atın."
+  "Keep or discard what you typed in Memory first.": "Önce Bellek'te yazdıklarınızı koruyun ya da atın.",
+  "Usage and limits, account switching and badges, limit resets, Claude cloud sessions and ChatGPT voice are off, and Allow turns them back on.": "Kullanım ve sınırlar, hesap değiştirme ve rozetler, sınır sıfırlamaları, Claude bulut oturumları ve ChatGPT sesi kapalı ve İzin ver bunları yeniden açar.",
+  "Not allowed. Cloud boxes already running keep their copy of your Codex sign-in.": "İzin verilmedi. Zaten çalışan bulut kutuları Codex oturumunuzun kopyasını korur.",
+  "Showing your dark look while you change it.": "Değiştirirken koyu görünümünüz gösteriliyor.",
+  "Ghostex goes back when you flip back or leave this page.": "Geri döndüğünüzde veya bu sayfadan çıktığınızda Ghostex eski haline döner.",
+  "Showing your light look while you change it.": "Değiştirirken açık görünümünüz gösteriliyor.",
+  "Follows Scale in General until you change it.": "Siz değiştirene kadar Genel'deki Ölçek'i izler.",
+  "The sidebar, chat and Files keep their size.": "Kenar çubuğu, sohbet ve Dosyalar boyutunu korur.",
+  "Ghostex reminds you a month before.": "Ghostex bir ay önce hatırlatır.",
+  "Extensions published to the ghostex-extensions repo. Reviewed and tested by @maddada.": "ghostex-extensions deposunda yayınlanan eklentiler. @maddada tarafından incelendi ve test edildi."
 }

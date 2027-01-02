@@ -13664,6 +13664,9 @@
   "Sign in to use this account again. Your chats and settings stay.": "Melden Sie sich an, um dieses Konto wieder zu verwenden. Ihre Chats und Einstellungen bleiben.",
   "Signed in as {email}": "Angemeldet als {email}",
   "Signed in on 1 computer": "Auf 1 Computer angemeldet",
+  "Your Ghostex version, newer releases, and the tools Ghostex installs for you, such as Hex. Kept current with Ghostex, not listed here: agent hooks and plugins, bundled skills and connectors.": "Ihre Ghostex-Version, neuere Releases und die Tools, die Ghostex für Sie installiert, etwa Hex. Mit Ghostex aktuell gehalten, hier nicht aufgelistet: Agent-Hooks und Plugins, mitgelieferte Skills und Konnektoren.",
+  "More information": "Weitere Informationen",
+  "Control your agents from Grok Bot on your phone, and get their notes there.": "Steuern Sie Ihre Agents über Grok Bot auf Ihrem Smartphone, und erhalten Sie dort ihre Notizen.",
   "Signed in on 1 computer, nothing to do until {day}": "Auf 1 Computer angemeldet, nichts zu tun bis {day}",
   "Signed in on {count} computers": "Auf {count} Computern angemeldet",
   "Signed in on {count} computers, nothing to do until {day}": "Auf {count} Computern angemeldet, nichts zu tun bis {day}",
@@ -13850,5 +13853,14 @@
   "{sentence} turned on": "Eingeschaltet: {sentence}",
   "Keep mine": "Meins behalten",
   "This was changed or removed meanwhile.": "Das wurde inzwischen geändert oder entfernt.",
-  "Keep or discard what you typed in Memory first.": "Behalten oder verwerfen Sie zuerst, was Sie unter „Gedächtnis“ eingegeben haben."
+  "Keep or discard what you typed in Memory first.": "Behalten oder verwerfen Sie zuerst, was Sie unter „Gedächtnis“ eingegeben haben.",
+  "Usage and limits, account switching and badges, limit resets, Claude cloud sessions and ChatGPT voice are off, and Allow turns them back on.": "Nutzung und Limits, Kontowechsel und Badges, Limit-Zurücksetzungen, Claude-Cloud-Sitzungen und ChatGPT-Sprache sind aus, und Erlauben schaltet sie wieder ein.",
+  "Not allowed. Cloud boxes already running keep their copy of your Codex sign-in.": "Nicht erlaubt. Bereits laufende Cloud-Boxen behalten ihre Kopie Ihrer Codex-Anmeldung.",
+  "Showing your dark look while you change it.": "Zeigt Ihr dunkles Aussehen, während Sie es ändern.",
+  "Ghostex goes back when you flip back or leave this page.": "Ghostex wechselt zurück, wenn Sie zurückschalten oder die Seite verlassen.",
+  "Showing your light look while you change it.": "Zeigt Ihr helles Aussehen, während Sie es ändern.",
+  "Follows Scale in General until you change it.": "Folgt Skalierung unter Allgemein, bis Sie es ändern.",
+  "The sidebar, chat and Files keep their size.": "Seitenleiste, Chat und Dateien behalten ihre Größe.",
+  "Ghostex reminds you a month before.": "Ghostex erinnert Sie einen Monat vorher.",
+  "Extensions published to the ghostex-extensions repo. Reviewed and tested by @maddada.": "Erweiterungen, veröffentlicht im ghostex-extensions-Repo. Geprüft und getestet von @maddada."
 }

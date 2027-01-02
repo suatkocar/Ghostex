@@ -2077,13 +2077,13 @@ impl ControlPanel {
             "control-profile",
             &focus,
             tr_text("Save as profile"),
-            Some(about.into_any_element()),
+            None,
             440.,
             None,
             16.,
             12.,
             false,
-            body.into_iter().collect(),
+            [about.into_any_element()].into_iter().chain(body).collect(),
             Some(
                 h_flex()
                     .w_full()

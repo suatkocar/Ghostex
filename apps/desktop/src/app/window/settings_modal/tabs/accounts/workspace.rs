@@ -1,7 +1,6 @@
 //! The workspace an account belongs to, and, outside Personal, whether it keeps its chats apart.
 //! The menu changes the same lists as Settings > Workspaces (server/src/accounts/membership.rs);
 //! the rules of keeping apart are the DECISION in server/src/accounts/apart.rs.
-use super::super::super::super::native_modal_kit::*;
 use super::super::super::catalog::SettingOption;
 use super::super::super::fields::{
     ListItemStatus, Off, Options, RowSpec, SizedButtonSize, SizedButtonVariant, setting_row,
@@ -90,15 +89,15 @@ impl AccountsTab {
         let outside = !held.is_empty() && !held.iter().any(|workspace| workspace == PERSONAL);
         // Grok Build accounts always share their chats (`GROK_SHARES` in gxserver's apart.rs).
         let can_keep_apart = account.provider() != "grok";
-        let hint = if can_keep_apart {
+        let about = if can_keep_apart {
             "Accounts in Personal share their chats, so you can go on with any of them. An account in Work or another workspace of yours is the one its projects use, and it can keep its chats apart."
         } else {
             "An account in Work or another workspace of yours is the one its projects use. Grok Build accounts on a computer always share their chats."
         };
-        let row = RowSpec::new("Workspace");
+        let row = RowSpec::new("Workspace").description(about);
         let row = match unread {
-            true => row.hint_coming(hint).coming(true),
-            false => row.hint(hint),
+            true => row.coming(true),
+            false => row,
         };
         let select = settings_select(
             self,
@@ -151,7 +150,7 @@ impl AccountsTab {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let id = account.id();
-        let hint = if account.keep_apart() {
+        let about = if account.keep_apart() {
             "Its chats, and what the agent remembers about your projects, stay on this account on this computer. Its earlier chats also stay where your other accounts find them."
         } else {
             "Turn this on so that its chats, and what the agent remembers about your projects, are only on this account. Its chats then can't move to another account."
@@ -159,7 +158,9 @@ impl AccountsTab {
         setting_row(
             p,
             SharedString::from(format!("account-editor-{id}-apart")),
-            RowSpec::new("Keep its chats apart").hint(hint).dependent(),
+            RowSpec::new("Keep its chats apart")
+                .description(about)
+                .dependent(),
             None,
             switch_control(
                 p,
