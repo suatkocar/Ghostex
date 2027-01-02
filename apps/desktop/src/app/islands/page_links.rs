@@ -198,8 +198,16 @@ impl GhostexGpuiApp {
             }
             if lane.is_some() {
                 self.islands_uncover();
+                if self.agent_show_press {
+                    self.islands.agent_shown_page = Some(id);
+                }
                 stage.update(cx, |stage, cx| stage.focus_content(id, cx));
                 self.islands_reconcile(cx);
+                if self.agent_show_press
+                    && let Some(chat) = self.agent_show_chat.take()
+                {
+                    stage.update(cx, |stage, cx| stage.show_with(id, chat, cx));
+                }
                 cx.notify();
                 return true;
             }
@@ -557,6 +565,12 @@ impl GhostexGpuiApp {
         self.islands_reconcile(cx);
         if go && self.islands.focused == Some(content.id) {
             self.islands_focus_moved(cx);
+        }
+        if go
+            && self.agent_show_press
+            && let Some(chat) = self.agent_show_chat.take()
+        {
+            stage.update(cx, |stage, cx| stage.show_with(content.id, chat, cx));
         }
         let lanes = &stage.read(cx).scene.lanes;
         let place = lanes.place(content.id);

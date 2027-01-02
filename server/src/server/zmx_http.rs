@@ -1141,6 +1141,7 @@ pub(crate) async fn handle_renderer_command_http(
                     toast_action,
                     url,
                     agent_show,
+                    show,
                 );
             }
         }

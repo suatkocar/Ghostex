@@ -393,6 +393,7 @@ impl GhostexGpuiApp {
     /// that nobody sees them. Those in popups go on.
     pub(super) fn islands_rest(&mut self, cx: &mut Context<Self>) {
         self.islands.focused = None;
+        self.islands.agent_shown_page = None;
         let popped = self.popped_out_on_screen();
         self.show_popped_out_only(&popped, cx);
         self.rest_island_pages(cx);

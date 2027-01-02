@@ -462,6 +462,9 @@ impl GhostexGpuiApp {
             {
                 return false;
             }
+            if self.agent_show_press {
+                self.agent_show_chat = self.island_chat_with_composer_focus(window, cx);
+            }
             return self.islands_reveal_agent_page(project_id, tab_id, agent, cx);
         }
         let Some(pane_id) = (self.browser_tabs_project_id.as_deref() == Some(project_id)
