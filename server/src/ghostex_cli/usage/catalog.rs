@@ -434,7 +434,7 @@ pub fn usage() -> String {
         ),
         format_help_command(
             "open | o <path...> [--show] | edit | e <file...> | terminal | t [--cwd path] [-- cmd...]",
-            "Open paths in Ghostex (--show, when the user asked you to open or show a file and Let agents open and switch pages without asking is on: comes to the front when its own project is on screen and the file opens inside it in Files or Ghostex's Browser; otherwise it waits behind an Open notice), edit files in embedded Code, or start a Quick terminal",
+            "Open paths in Ghostex (--show, when the user asked you to open or show a file and Let agents open and switch pages without asking is on: comes to the front when its own project is on screen, no dialog is open and the keyboard is not in a field such as search or rename, and the file opens inside it in Files or Ghostex's Browser; otherwise it waits behind an Open notice), edit files in embedded Code, or start a Quick terminal",
         ),
         format_help_command(
             "quick-actions --help | run-action <id> --project-id <id> [--scope project|global] | run-in-terminal ...",
