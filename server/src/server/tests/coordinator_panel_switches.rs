@@ -4,11 +4,11 @@
 use super::*;
 use crate::security::SessionRole;
 
-struct Panel {
+pub(super) struct Panel {
     _temp: tempfile::TempDir,
-    state: Arc<AppState>,
+    pub(super) state: Arc<AppState>,
     project: String,
-    coordinator: String,
+    pub(super) coordinator: String,
     other: String,
     /// A session has one token at a time: a new one ends the last.
     tokens: std::collections::HashMap<String, String>,
@@ -18,7 +18,7 @@ struct Panel {
 }
 
 impl Panel {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let computers = crate::connected_computers::tests::serial();
         let temp = tempfile::tempdir().expect("tempdir");
         let paths = get_gxserver_paths(Some(temp.path().to_path_buf()));
@@ -75,12 +75,16 @@ impl Panel {
         }
     }
 
-    fn agent(&self, session: &str) -> String {
+    pub(super) fn project(&self) -> &str {
+        &self.project
+    }
+
+    pub(super) fn agent(&self, session: &str) -> String {
         self.tokens[session].clone()
     }
 
     /// One call on the coordinator's panel; `Err` is the message the caller reads.
-    async fn call(&self, token: &str, op: &str, more: Value) -> Result<Value, String> {
+    pub(super) async fn call(&self, token: &str, op: &str, more: Value) -> Result<Value, String> {
         let mut params =
             json!({"projectId": self.project, "sessionId": self.coordinator, "op": op});
         params
@@ -104,7 +108,12 @@ impl Panel {
         }
     }
 
-    async fn set(&self, token: &str, setting: &str, value: &str) -> Result<Value, String> {
+    pub(super) async fn set(
+        &self,
+        token: &str,
+        setting: &str,
+        value: &str,
+    ) -> Result<Value, String> {
         self.call(token, "set", json!({"setting": setting, "value": value}))
             .await
     }
@@ -201,20 +210,17 @@ async fn what_protects_the_user_is_refused_with_where_to_change_it() {
             panel.set(&user, switch, "off").await.expect("the user");
             panel.set(&user, switch, "on").await.expect("the user");
             let refused = panel.set(&me, switch, value).await.expect_err(switch);
-            assert!(
-                refused.contains("Control panel > Tools & checks"),
-                "{refused}"
-            );
+            assert!(refused.contains("Control panel > Playbook"), "{refused}");
         }
         assert_eq!(panel.shown(switch).await.0, "on");
         panel.set(&user, switch, "off").await.expect("the user");
         assert_eq!(panel.shown(switch).await.0, "off");
     }
     for (setting, place) in [
-        ("thread-rules", "Control panel > Thread models"),
+        ("thread-rules", "Control panel > Models"),
         ("mode", "Control panel > Playbook"),
         ("extraRules", "Control panel > Playbook"),
-        ("workerRules", "Control panel > Worker prompt"),
+        ("workerRules", "Control panel > Playbook"),
         ("standingRules", "Control panel > Memory"),
         ("requireUiApprovalBeforeMerge", "always on"),
         ("serialHealthCheckedRestarts", "always on"),
@@ -344,7 +350,8 @@ async fn a_direct_change_clears_the_same_proposal_and_keeps_another() {
     let live = panel.call(&user, "stamp", json!({})).await.expect("stamp");
     assert_eq!(live["stamp"], view["stamp"]);
 
-    // One from before proposals named their fields, outdated by a memory note since.
+    // One from before proposals named their fields and what they were made on, outdated by a memory
+    // note since.
     panel.call(&me, "undo", json!({})).await.expect("undo");
     propose(json!({"autoHeal": false})).await;
     let db = crate::storage::open_gxserver_database(&panel.state.paths).expect("db");
@@ -353,7 +360,7 @@ async fn a_direct_change_clears_the_same_proposal_and_keeps_another() {
         panel.project, panel.coordinator
     );
     db.execute(
-        "UPDATE metadata SET value = json_set(json_remove(value, '$.fields'), '$.revision', 'old', '$.draft.memory', json('[\"x\"]')) WHERE key = ?1",
+        "UPDATE metadata SET value = json_set(json_remove(value, '$.fields', '$.base'), '$.revision', 'old', '$.draft.memory', json('[\"x\"]')) WHERE key = ?1",
         [&key],
     )
     .expect("an older proposal");

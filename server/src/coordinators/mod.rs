@@ -18,6 +18,7 @@ mod compaction_policy;
 mod completion_gate;
 pub(crate) mod control;
 mod control_direct;
+mod control_history;
 pub use control::{apply_controls, launch_work, AUTO_COMPUTER};
 mod copy_from;
 mod create;
@@ -144,6 +145,7 @@ pub use close::*;
 pub use coming_pages::*;
 pub use compaction_policy::*;
 pub(crate) use completion_gate::*;
+pub(crate) use control_history::drop_shared_changes;
 pub use copy_from::{
     handle_copy_coordinator_settings, CopyOutcome, COPY_COORDINATOR_SETTINGS_ENDPOINT,
 };

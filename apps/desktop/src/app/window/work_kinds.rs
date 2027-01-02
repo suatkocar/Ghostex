@@ -34,7 +34,7 @@ use crate::app::helpers::clock;
 use chrono::{DateTime, Local};
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, AppContext as _, Context, Entity, EventEmitter, FocusHandle, Focusable as _,
+    AnyElement, App, AppContext as _, Context, Entity, EventEmitter, FocusHandle, Focusable as _,
     InteractiveElement as _, IntoElement as _, ParentElement as _, SharedString, Styled as _,
     Window, div, px,
 };
@@ -111,6 +111,8 @@ pub(crate) struct KindRow {
     pub(crate) kind: Value,
     pub(crate) only: bool,
     pub(crate) changed: bool,
+    /// Settings' models for it, when those are what differs.
+    pub(crate) settings: Option<SharedString>,
 }
 
 /// What the rows show, from the owner each time it draws.
@@ -255,16 +257,56 @@ pub(crate) fn agent_name(name: &str) -> &str {
     name.strip_suffix(" CLI").unwrap_or(name)
 }
 
+fn name_or_id<'a>(pick: &'a Value, name: &str, id: &str) -> &'a str {
+    Some(text(pick, name))
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| text(pick, id))
+}
+
+/// A pick with its agent, and by its ids where the agent that suggests it gave no names.
+pub(crate) fn pick_in_full(pick: &Value) -> String {
+    [
+        agent_name(name_or_id(pick, "agentLabel", "agent")),
+        name_or_id(pick, "modelLabel", "model"),
+        name_or_id(pick, "effortLabel", "effort"),
+    ]
+    .into_iter()
+    .filter(|part| !part.is_empty())
+    .collect::<Vec<_>>()
+    .join(" · ")
+}
+
 /// How a saved pick reads on its button: the model and effort ("Opus 5.5 · High") beside the
 /// agent's logo, or the agent's name when it starts on its own model.
 pub(crate) fn pick_label(pick: &Value) -> String {
-    let model = text(pick, "modelLabel");
-    let effort = text(pick, "effortLabel");
+    let (mut model, mut effort) = (text(pick, "modelLabel"), text(pick, "effortLabel"));
+    if model.is_empty() {
+        // What an agent wrote down may have no names.
+        model = text(pick, "model");
+        effort = name_or_id(pick, "effortLabel", "effort");
+    }
     match (model.is_empty(), effort.is_empty()) {
-        (true, _) => agent_name(text(pick, "agentLabel")).to_string(),
+        (true, _) => agent_name(name_or_id(pick, "agentLabel", "agent")).to_string(),
         (false, true) => model.to_string(),
         (false, false) => format!("{model} · {effort}"),
     }
+}
+
+/// The models of `kind` in a few words, for a line that is there to compare with: its first two and
+/// how many more.
+pub(crate) fn models_in_short(kind: &Value) -> String {
+    let all: Vec<String> = models(kind).iter().map(pick_label).collect();
+    let mut short = all.iter().take(2).cloned().collect::<Vec<_>>().join(", ");
+    if all.len() > 2 {
+        short.push_str(&format!(" +{}", all.len() - 2));
+    }
+    short
+}
+
+/// Whether both start the same models in the same order.
+pub(crate) fn same_models(one: &Value, two: &Value) -> bool {
+    let (mine, theirs) = (models(one), models(two));
+    mine.len() == theirs.len() && mine.iter().zip(&theirs).all(|(a, b)| same_model(a, b))
 }
 
 /// What a line says of a model that new threads skip now: a row of `noRoom`
@@ -310,6 +352,36 @@ pub(crate) fn computer_options(computers: &Value) -> Vec<ComputerOption> {
                 .then(|| ghostex_i18n::tr("Not connected").to_string()),
         })
         .collect()
+}
+
+/// The short lines below a kind's title.
+pub(crate) fn kind_notes(kind: &Value, computers: &[ComputerOption]) -> Vec<SharedString> {
+    let said = |words: &str| SharedString::from(ghostex_i18n::tr(words).to_string());
+    let mut notes = Vec::new();
+    if kind["unused"] == true {
+        notes.push(said("Not used here"));
+        return notes;
+    }
+    let when = text(kind, "when").trim();
+    if !when.is_empty() {
+        notes.push(when.to_string().into());
+    }
+    if kind["otherProvider"] == true {
+        notes.push(said("Another provider than the work"));
+    }
+    if kind["mostLeft"] == true && models(kind).len() > 1 {
+        notes.push(said("Most left to use first"));
+    }
+    let computer = text(kind, "computer");
+    if !computer.is_empty() {
+        notes.extend(
+            computer_choices(computers, computer)
+                .into_iter()
+                .find(|option| option.id == computer)
+                .map(|option| option.name.into()),
+        );
+    }
+    notes
 }
 
 /// The choices of a kind's computer: what is no single computer, then the computers. One that is
@@ -365,6 +437,12 @@ impl WorkKinds {
         self.editing.is_some()
     }
 
+    /// Whether a kind of work is open, or a model that was picked is still looked up.
+    pub(crate) fn is_busy(&self, cx: &App) -> bool {
+        let mut pickers = self.pickers.values();
+        self.editing.is_some() || pickers.any(|field| field.read(cx).resolving_draft())
+    }
+
     fn row_of(&self, id: &str) -> Option<KindRow> {
         if let Some(new) = self
             .editing
@@ -374,7 +452,7 @@ impl WorkKinds {
             return Some(KindRow {
                 kind: new.clone(),
                 only: self.panel,
-                changed: false,
+                ..KindRow::default()
             });
         }
         let look = self.look.as_ref()?;
@@ -745,36 +823,9 @@ impl WorkKinds {
         field.into_any_element()
     }
 
-    /// The short lines below a row's title.
     fn notes(&self, kind: &Value) -> Vec<SharedString> {
-        let said = |words: &str| SharedString::from(ghostex_i18n::tr(words).to_string());
-        let mut notes = Vec::new();
-        if kind["unused"] == true {
-            notes.push(said("Not used here"));
-            return notes;
-        }
-        let when = text(kind, "when").trim();
-        if !when.is_empty() {
-            notes.push(when.to_string().into());
-        }
-        if kind["otherProvider"] == true {
-            notes.push(said("Another provider than the work"));
-        }
-        if kind["mostLeft"] == true && models(kind).len() > 1 {
-            notes.push(said("Most left to use first"));
-        }
-        let computer = text(kind, "computer");
-        if !computer.is_empty() {
-            let computers = self.look.iter().flat_map(|look| &look.computers);
-            let computers: Vec<_> = computers.cloned().collect();
-            notes.extend(
-                computer_choices(&computers, computer)
-                    .into_iter()
-                    .find(|option| option.id == computer)
-                    .map(|option| option.name.into()),
-            );
-        }
-        notes
+        let computers = self.look.as_ref().map(|look| look.computers.as_slice());
+        kind_notes(kind, computers.unwrap_or_default())
     }
 
     fn here(&self, row: &KindRow, cx: &mut Context<Self>) -> Option<Here> {
@@ -786,13 +837,14 @@ impl WorkKinds {
         }
         let id = text(&row.kind, "id").to_string();
         row.changed.then(|| {
-            Here::Changed(bind_press(cx, move |this: &mut Self, _, cx| {
+            let back = bind_press(cx, move |this: &mut Self, _, cx| {
                 if let Some(editing) = this.editing.as_mut() {
                     editing.when = None;
                 }
                 cx.emit(WorkKindsEvent::UseSettings(id.clone()));
                 cx.notify();
-            }))
+            });
+            Here::Changed(back, row.settings.clone())
         })
     }
 
@@ -937,10 +989,7 @@ impl WorkKinds {
                     "name" => editing.name = Some(typed),
                     _ => editing.when = Some(typed),
                 }
-                // A Control panel keeps a draft; Settings saves, so only once it is done.
-                if this.panel {
-                    this.keep_typed(cx);
-                }
+                // Both owners save at once, so only what is done typing.
                 cx.notify();
             },
             window,
