@@ -67,8 +67,36 @@ pub(crate) fn agent_navigation_refusal(url: &str) -> Option<String> {
     }
 }
 
+/// Whether `value` is a local file path written without a web scheme (`/a/b.html`, `~/b.html`,
+/// `./b.html`, `C:\b.html`), which the app would otherwise turn into `https:///…`.
+fn is_local_path_address(value: &str) -> bool {
+    let trimmed = value.trim();
+    if trimmed.starts_with('/')
+        || trimmed.starts_with("./")
+        || trimmed.starts_with("../")
+        || trimmed.starts_with("~/")
+        || trimmed == "~"
+        || trimmed.starts_with(".\\")
+        || trimmed.starts_with("..\\")
+        || trimmed.starts_with("~\\")
+    {
+        return true;
+    }
+    let bytes = trimmed.as_bytes();
+    bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && matches!(bytes[2], b'\\' | b'/')
+}
+
 /// Why an agent may not open `url` in the Browser (as the app would normalise it), or `None`.
 pub(crate) fn agent_open_refusal(url: &str) -> Option<String> {
+    if is_local_path_address(url) {
+        return Some(
+            "To open a file on this computer, use `ghostex open <path>` instead of `ghostex browser open`."
+                .to_string(),
+        );
+    }
     let address = normalized_browser_address(url)?;
     agent_navigation_refusal(&address)
 }
@@ -161,6 +189,22 @@ impl AgentOpen {
     }
 }
 
+/// The quiet security-log line of a file an agent asked to show (`--show`), written when the
+/// server allowed it, before the app opens anything: the path inside the agent's own project,
+/// never the private browser link, and never "opened" (the app reports no outcome back).
+pub(crate) fn record_agent_show_file_allowed(relative_path: &str) {
+    crate::audit::record(
+        crate::audit::Action::new(
+            "browser.showRequested",
+            "Agent asked to show a file, allowed",
+        )
+        .target(relative_path),
+        crate::audit::Actor::current(),
+        crate::audit::Outcome::Allowed,
+        None,
+    );
+}
+
 /// Writes an agent's open that no toast asked about into the security log, after the app answered.
 pub(crate) fn record_agent_open(kind: AgentOpen, url: &str, answer: Result<&Value, &str>) {
     let outcome = match answer {
@@ -212,6 +256,25 @@ mod tests {
     }
 
     #[test]
+    fn agents_are_sent_to_ghostex_open_for_a_local_path() {
+        for path in [
+            "/tmp/report.html",
+            "/Users/me/report.html",
+            "~/report.html",
+            "./report.html",
+            "../report.html",
+            "C:\\tmp\\report.html",
+        ] {
+            let refusal = agent_open_refusal(path).expect(path);
+            assert!(refusal_names_ghostex_open(&refusal), "{path}: {refusal}");
+        }
+    }
+
+    fn refusal_names_ghostex_open(refusal: &str) -> bool {
+        refusal.contains("`ghostex open <path>`")
+    }
+
+    #[test]
     fn the_log_names_the_real_host_first() {
         let padding = "a".repeat(180);
         let tricky = format!("https://accounts.google.com{padding}@evil.example/login");
@@ -236,5 +299,6 @@ mod tests {
         for kind in [AgentOpen::Background, AgentOpen::OnScreen] {
             assert!(crate::audit::is_quiet_agent_action(kind.action().0));
         }
+        assert!(crate::audit::is_quiet_agent_action("browser.showRequested"));
     }
 }
