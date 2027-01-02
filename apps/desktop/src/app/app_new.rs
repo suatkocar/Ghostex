@@ -181,6 +181,7 @@ impl GhostexGpuiApp {
             };
 
         let main_window_bounds = window.bounds();
+        let main_window_edge = 0.0;
         let main_window_display_id = window.display(cx).map(|display| display.id());
         let app = cx.new(move |cx| {
             let mut this = Self {
@@ -486,6 +487,7 @@ impl GhostexGpuiApp {
                 keyboard_handoff_requested_at: None,
                 pending_keyboard_handoff_returns_from_modal: false,
                 pending_keyboard_handoff_over_dialog: false,
+                agent_show_press: false,
                 composited_terminal_keyboard_owner: None,
                 agents_terminal_startup_body_slot_geometries: HashMap::new(),
                 agents_terminal_runtime_sessions: AgentsTerminalRuntimeSessionRegistry::new(),
@@ -552,6 +554,7 @@ impl GhostexGpuiApp {
                 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
                 cef_component_install_generation: 0,
                 main_window_bounds,
+                main_window_edge,
                 main_window_display_id,
                 app_toast_view: None,
                 sidebar_toast_view: None,

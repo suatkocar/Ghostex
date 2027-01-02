@@ -7,8 +7,8 @@
 mod updates;
 
 use updates::{
-    changed_timer_keys, focus_key, full_change_summary, machine_id, machine_summaries,
-    min_deadline, parse_sidebar_session_key,
+    changed_timer_keys, focus_key, full_change_summary, machine_id, min_deadline,
+    parse_sidebar_session_key,
 };
 pub(super) use updates::{machine_collections, storage_id};
 
@@ -28,16 +28,13 @@ use super::groups::{
     build_group, FocusKey, GroupBuild, GroupKind, GroupPlan, ProjectContextInput, RowRef,
 };
 use super::inputs::{OpenedLast, SectionCollapse, SidebarInputs, LOCAL_MACHINE_ID};
-use super::machines::machine_tab_summary;
 use super::membership::{project_members, ProjectMembers};
 use super::projects::ProjectMeta;
 use super::rows::{session_row, RowContext};
 use super::spaces::SpacesState;
 use super::tags::{tag_label, TagCatalog};
 use super::threads::{coordinator_titles, tally_threads};
-use super::view::{
-    GroupCore, GroupView, MachineSummary, RemoteMachineView, SessionRow, SidebarView, ThreadTally,
-};
+use super::view::{GroupCore, GroupView, RemoteMachineView, SessionRow, SidebarView, ThreadTally};
 
 /// The inputs of one group, so a group that nothing touched is kept as it is.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -135,8 +132,6 @@ pub struct SidebarUpdateWork {
     pub rows_built: usize,
     /// Groups ordered, sectioned and summarised this time.
     pub groups_built: usize,
-    /// Machines whose badge was counted off the store this time.
-    pub machine_summaries_built: usize,
     /// What the update ended up holding, so a count is read against a size.
     pub group_count: usize,
     pub row_count: usize,
@@ -164,9 +159,6 @@ struct CacheState {
     left_out: Vec<GroupView>,
     next_deadline_ms: Option<u64>,
     machine_loaded: bool,
-    /// The badge counts of every machine tab, kept until that machine's rows move. The selected
-    /// machine's come out of its built groups; the others are counted straight off the store.
-    machine_summaries: BTreeMap<MachineId, MachineSummary>,
     work: SidebarUpdateWork,
     /// The other machines' projects of the one-list sidebar (`merged.rs`), while it merges.
     merge: Option<super::merged::MergeCache>,
@@ -756,7 +748,6 @@ impl SidebarViewModel {
             left_out: Vec::new(),
             next_deadline_ms: None,
             machine_loaded,
-            machine_summaries: BTreeMap::new(),
             merge: None,
             worktree_rows: BTreeMap::new(),
             thread_rows: HashMap::new(),
@@ -990,9 +981,10 @@ impl SidebarViewModel {
         // the home's group wherever their sessions live (`chief.rs`).
         super::chief::lift_into_home(&mut plans, &mut drawn_focus);
 
-        // Every machine's projects in this one list (`merged.rs`), unless Separate by machine.
+        // Every machine's projects in this one list (`merged.rs`).
         let mut project_copies = std::collections::BTreeMap::new();
         let mut merged_project_rows = Vec::new();
+        let mut left_out = super::computers::LeftOutComputers::default();
         if merging {
             let (cache, retired_merge, outcome) = super::merged::merge_machines(
                 previous.as_mut().and_then(|previous| previous.merge.take()),
@@ -1027,6 +1019,7 @@ impl SidebarViewModel {
             listed_in.extend(outcome.merged_into);
             project_copies = outcome.copies;
             merged_project_rows = outcome.rows;
+            left_out = outcome.left_out;
         }
 
         // A coordinator's threads in its computer's other projects, under it (`thread_fold.rs`):
@@ -1085,6 +1078,7 @@ impl SidebarViewModel {
             }
             false => Vec::new(),
         };
+        left_out.take_chats(&mut plans);
 
         // Every coordinator's threads, wherever they are drawn: a worktree thread is in its
         // worktree's group, not its coordinator's.
@@ -1223,28 +1217,7 @@ impl SidebarViewModel {
             return (true, retired);
         }
 
-        // 6. The machine tabs. The selected machine's counts come out of the groups just built;
-        // every other machine's are counted off the store and kept until its rows move.
-        let (summaries, summaries_built) = machine_summaries(
-            store,
-            &machine,
-            effective,
-            previous
-                .as_ref()
-                // Hiding or unhiding a project or collection, or Show hidden, changes what every tab counts.
-                .filter(|previous| {
-                    previous.inputs.ui.show_hidden == effective.ui.show_hidden
-                        && previous.inputs.ui.hidden_items == effective.ui.hidden_items
-                        && previous.inputs.host.stored_project_collections
-                            == effective.host.stored_project_collections
-                })
-                .map(|previous| &previous.machine_summaries),
-            changes,
-        );
-        state.machine_summaries = summaries;
-        state.work.machine_summaries_built = summaries_built;
-
-        // 7. The list itself.
+        // 6. The list itself.
         let tag_filter_labels = effective
             .ui
             .selected_tag_filters
@@ -1274,6 +1247,11 @@ impl SidebarViewModel {
             listed_in: &listed_in,
             active_facts: &active_facts,
             ghostex_ai_not_drawn: &ghostex_ai_not_drawn,
+            left_out_groups: &left_out.groups,
+            computers: match merging {
+                true => left_out.computers(effective),
+                false => Vec::new(),
+            },
             builds: &builds,
             meta: &meta,
             ui: &effective.ui,
@@ -1289,7 +1267,6 @@ impl SidebarViewModel {
             autopilot,
             collections: merged_documents.1,
             local_machine_loaded: store.loaded(&MachineId::Local).is_some(),
-            machine_summaries: &state.machine_summaries,
             // Asked only when the two cheap tests before it both say no, which on a populated
             // sidebar they never do; walking every machine's projects is not per-update work.
             any_machine_draws_a_project: &|| {

@@ -12,6 +12,9 @@ pub(crate) struct NativeSidebarSnapshot {
     /// The selected remote machine is not connected: the list says why above what it holds.
     #[serde(skip)]
     pub(crate) machine_notice: Option<ghostex_gx_core::MachineNotice>,
+    /// How many computers show, while the user left some out (computers_line.rs).
+    #[serde(skip)]
+    pub(crate) computers_left_out: Option<super::computers_line::ComputersLeftOut>,
     /// The row after the list that brings the projects with no sessions back.
     #[serde(skip)]
     pub(crate) show_all_projects_row: Option<ghostex_gx_core::ShowAllProjectsRow>,
@@ -20,7 +23,6 @@ pub(crate) struct NativeSidebarSnapshot {
     pub(crate) hud: std::sync::Arc<Value>,
     pub(crate) groups: Vec<NativeSidebarGroup>,
     pub(crate) selected_machine_id: String,
-    pub(crate) machines: Vec<NativeSidebarMachine>,
     pub(crate) spaces: Vec<NativeSidebarSpace>,
     pub(crate) spaces_enabled: bool,
     /// The project headers draw no icons (gx-core `SidebarView::hide_project_icons`).
@@ -125,8 +127,7 @@ pub(crate) struct NativeSidebarGroup {
     #[serde(default)]
     pub(crate) nothing_to_unfold: bool,
     /// The machines a project the one-list sidebar merged is on (gx-core `GroupCore::machine_names`),
-    /// drawn after its name.
-    /// The chip draws that computer's icon (gx-core `MachineChip`, computer_icons.rs).
+    /// for its tooltip and for what it hides of them (computers_line.rs).
     #[serde(default)]
     pub(crate) machine_names: Vec<SidebarMachineChip>,
     /// The project's folder is missing: the slashed computer after its name and the popover it
@@ -263,27 +264,6 @@ impl NativeSidebarSession {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct NativeSidebarMachine {
-    pub(crate) working_count: usize,
-    pub(crate) attention_count: usize,
-    #[serde(default)]
-    pub(crate) background_work_count: usize,
-    #[serde(default)]
-    pub(crate) question_count: usize,
-    /// Rows waiting for approval: the red dot (gx-core `SessionRow::needs_you`).
-    #[serde(default)]
-    pub(crate) approval_count: usize,
-    /// Rows with the red failed dot, not waiting for approval (gx-core `TileStatus::Failed`).
-    #[serde(default)]
-    pub(crate) failed_count: usize,
-    pub(crate) id: String,
-    pub(crate) label: String,
-    pub(crate) state: String,
-    pub(crate) message: Option<String>,
-}
-
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct NativeSidebarSpace {
@@ -328,20 +308,6 @@ pub(crate) struct NativeSidebarSpace {
 
 impl NativeSidebarSpace {
     /// What the Space's tile dot and tooltip draw (status.rs `TileCounts`).
-    pub(crate) fn tile_counts(&self) -> super::status::TileCounts {
-        super::status::TileCounts {
-            approval: self.approval_count,
-            failed: self.failed_count,
-            question: self.question_count,
-            attention: self.attention_count,
-            working: self.working_count,
-            background_work: self.background_work_count,
-        }
-    }
-}
-
-impl NativeSidebarMachine {
-    /// What the computer's tile dot and tooltip draw (status.rs `TileCounts`).
     pub(crate) fn tile_counts(&self) -> super::status::TileCounts {
         super::status::TileCounts {
             approval: self.approval_count,
@@ -400,12 +366,12 @@ pub(crate) struct NativeSidebarRenameRequest {
     pub(crate) request_id: u64,
 }
 
-/// One computer's icon after a project's name (gx-core `MachineChip`).
+/// One computer a project is on (gx-core `MachineChip`).
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 pub(crate) struct SidebarMachineChip {
     pub(crate) name: String,
     pub(crate) machine_id: String,
-    /// The user hid this computer's sessions in this project (a click on the icon).
+    /// The user hid this computer's sessions in this project (its ⋯ menu's Computers).
     #[serde(default)]
     pub(crate) hidden: bool,
     /// While hidden, the most urgent wait among the rows it hides: `approval`, `question` or

@@ -1,20 +1,26 @@
 //! The Project sidebar as one list for every machine: a project that is on several machines (or
 //! cloned twice on one) is one entry, with the sessions of every copy in it.
 //!
+//! CDXC:RemoteMachines 2027-01-02 DECISION:
+//! User, asked about the old way of one tab per computer (Settings › Sidebar › Computers, "A tab each", `sidebarSeparateByMachine`): "separating the list by the computer we need to take it out", then "Take it out everywhere" (Q4283: computer and phone together). The one list is the only list. The setting, its row, the computer tabs and icons beside the Spaces and the session each of them remembered are gone; a saved value is left alone and read by nothing, so someone who had it on gets the one list with every computer's Spaces. This supersedes every note that calls it "Separate by machine". A computer's own list is still built for what is about one computer (the status indicators, the Unified sidebar's lanes, Quick Access). Narrowing to one computer stays in the Unified sidebar's filter and in the project list's Computers menus (see computers.rs).
+//! SEE-ALSO: apps/mobile/app/src/contract/grouping.ts (the phone's twin).
+//!
 //! CDXC:RemoteMachines 2026-11-05 DECISION:
-//! User: "i wanna switch to showing the projects from all my machines without a machine picker basically as much as possible ... if same project is on both machines then should just have 1 entry in my sidebar for that project". Unless Settings › Sidebar's Separate by machine is on, this computer's list takes every connected machine's projects: a project matches another by git remote, then by folder name, with the Unified sidebar's rule (`unified_sidebar::repo`, Q1351); two clones of one repository on the same machine are one entry too (Q1352); the sessions of every copy are mixed in one list, each one from another machine carrying that machine's name (Q1350); and the header's creating actions (New Terminal, Create Agent, the ⋯ menu's Add Worktree, History and the rest) go to the copy a session of the project last started in (Q1353). A worktree project and a bot are never merged: a worktree is its own entry under its parent, and bots stay in Bots. While Worktree sessions show in their project is on, a worktree's sessions are listed in its parent's entry instead, on every machine (CDXC:Worktrees 2026-11-06 in worktree_fold.rs).
+//! User: "i wanna switch to showing the projects from all my machines without a machine picker basically as much as possible ... if same project is on both machines then should just have 1 entry in my sidebar for that project". This computer's list takes every connected machine's projects: a project matches another by git remote, then by folder name, with the Unified sidebar's rule (`unified_sidebar::repo`, Q1351); two clones of one repository on the same machine are one entry too (Q1352); the sessions of every copy are mixed in one list, each one from another machine carrying that machine's name (Q1350); and the header's creating actions (New Terminal, Create Agent, the ⋯ menu's Add Worktree, History and the rest) go to the copy a session of the project last started in (Q1353). A worktree project and a bot are never merged: a worktree is its own entry under its parent, and bots stay in Bots. While Worktree sessions show in their project is on, a worktree's sessions are listed in its parent's entry instead, on every machine (CDXC:Worktrees 2026-11-06 in worktree_fold.rs).
 //!
 //! CDXC:RemoteMachines 2026-11-07 DECISION:
 //! Issue #461 (one computer, 15 projects that are subfolders of one monorepo, in 6 Spaces): a project's key is its repository AND its folder inside that repository (the path below `gitRepositoryRootPath`), not the repository alone. Different folders of one repository (`monorepo/`, `monorepo/trading`, `monorepo/product-x`) are always separate entries, on one computer and across computers, each with its own Space and sessions. Copies at the same folder of the repository still merge: on another computer, and, per Q1352, a second clone on the same computer (both at the root, or both at `trading`). Keying by the remote alone put every subfolder's sessions in the first subfolder's entry, so the Trading Space drew the Product Space's sessions and its Space switch restored one of them.
 //!
 //! CDXC:RemoteMachines 2026-11-09 DECISION:
-//! Issue #518 (a folder copied to a new name, both clones of one GitHub repository, drawn as one entry named after one of them with both folders' sessions mixed in); user: "we need toggle for this. and we need phone and pc to match pls." Settings › Sidebar's Merge copies of the same repository (`sidebarMergeRepositoryCopies`, on by default, so Q1352 stays the default) decides whether two copies on ONE computer are one entry. Off, every folder on a computer is its own entry, titled and acting as its own project, and copies on different computers still merge (Q1350's one entry per project across computers is what the one list is for, and the report is about one computer only): another computer's copy joins the entry whose folder has its folder's name, else the first copy's, and an entry takes at most one copy from each computer, so that computer's second copy is its own entry too. The phone's Project list follows the same switch (apps/mobile/app/src/contract/grouping.ts `mergeRepositoryCopies`): it merges one computer's copies only while this is on and Separate by machine is off, as this list does. Separate by machine already keeps every copy apart, so the row shows only while it is off.
+//! Issue #518 (a folder copied to a new name, both clones of one GitHub repository, drawn as one entry named after one of them with both folders' sessions mixed in); user: "we need toggle for this. and we need phone and pc to match pls." Settings › Sidebar's Merge copies of the same repository (`sidebarMergeRepositoryCopies`, on by default, so Q1352 stays the default) decides whether two copies on ONE computer are one entry. Off, every folder on a computer is its own entry, titled and acting as its own project, and copies on different computers still merge (Q1350's one entry per project across computers is what the one list is for, and the report is about one computer only): another computer's copy joins the entry whose folder has its folder's name, else the first copy's, and an entry takes at most one copy from each computer, so that computer's second copy is its own entry too. The phone's Project list follows the same switch (apps/mobile/app/src/contract/grouping.ts `mergeRepositoryCopies`): it merges one computer's copies only while this is on, as this list does.
 //!
 //! CDXC:RemoteMachines 2026-11-15 DECISION:
 //! User: "for projects that only have 1 machine still show the icon of that machine in case we are connected to multiple machines". While another computer is in the one list, every project header names its computers with their icons, a project only this computer has too; with this computer alone (or every other one left out by the setting below) none does, as before.
 //!
+//! CDXC:RemoteMachines 2027-01-01 SEE-ALSO: computers.rs supersedes the header icons above. The computer filter moved to Sort & Filter and the project menu. `machine_names` still lists every computer of a project, for its menu and its tooltip, while another computer is in the one list.
+//!
 //! CDXC:RemoteMachines 2026-11-15 DECISION:
-//! User: "add a setting in settings sidebar advanced to hide sessions and projects from machines that aren't connected (show on desktop and phone this setting pls)". Settings › Sidebar › Advanced's Hide sessions and projects from computers that aren't connected (`sidebarHideDisconnectedMachines`, off by default): on, a computer whose stream is not live is left out of the one list entirely, so its sessions leave every project (a coordinator's threads there included) and a project only it has is not drawn; all of it comes back when it reconnects. Off, such a computer keeps drawing its last rows, faded, as before. Separate by machine has a tab per computer and is not filtered. The phone's Projects list honours the same key (apps/mobile/app/src/contract/grouping.ts).
+//! User: "add a setting in settings sidebar advanced to hide sessions and projects from machines that aren't connected (show on desktop and phone this setting pls)". Settings › Sidebar › Advanced's Hide sessions and projects from computers that aren't connected (`sidebarHideDisconnectedMachines`, off by default): on, a computer whose stream is not live is left out of the one list entirely, so its sessions leave every project (a coordinator's threads there included) and a project only it has is not drawn; all of it comes back when it reconnects. Off, such a computer keeps drawing its last rows, faded, as before. The phone's Projects list honours the same key (apps/mobile/app/src/contract/grouping.ts).
 //!
 //! CDXC:RemoteMachines 2026-11-05 WHY:
 //! A copy merged into another entry gives it its sessions only: its user-made session groups are listed with the entry's own sessions rather than as groups, because a session group is drawn inside the project that owns its id (`owner_project_group_id`), and that project is not drawn. A project only another machine has keeps its session groups, exactly as that machine's tab drew them.
@@ -30,6 +36,9 @@ use crate::unified_sidebar::repo::{
     folder_in_repository, merge_repo_identities, project_repo_key, repo_identity, RepoIdentity,
 };
 
+use super::computers::{
+    left_out_machines, machine_id_of, row_machine_id, urgency, LeftOutComputers,
+};
 use super::groups::{
     FoldedWorktreePlan, GroupKind, GroupPlan, PlanActionTarget, ProjectContextInput, RowRef,
 };
@@ -98,6 +107,8 @@ pub(super) struct MergeOutcome {
     /// The threads moved under another machine's coordinator: the group that listed each one,
     /// its session id and the group that draws it now, so the focus follows it there.
     pub(super) thread_moves: Vec<(String, String, String)>,
+    /// What the computers the user left out of the sidebar held (`computers.rs`).
+    pub(super) left_out: LeftOutComputers,
 }
 
 /// One copy of a project an entry lists.
@@ -260,6 +271,15 @@ pub(super) fn merge_machines(
     };
 
     let mut outcome = MergeOutcome::default();
+    outcome.left_out.machines = left_out_machines(input.inputs);
+    // With this computer left out, its coordinators are too, so a thread of theirs on a computer
+    // that shows is drawn where that computer lists it.
+    if outcome.left_out.machines.contains(LOCAL_MACHINE_ID) {
+        for plan in plans.iter_mut().filter(|plan| !is_home_entry(plan)) {
+            plan.rows
+                .retain(|row| row_machine_id(&row.row) == LOCAL_MACHINE_ID);
+        }
+    }
     let mut drawn_keys: HashSet<SessionKey> = plans
         .iter()
         .flat_map(|plan| plan.rows.iter())
@@ -683,12 +703,37 @@ pub(super) fn merge_machines(
         plans,
         &mut cache.thread_rows,
         &offline,
+        &outcome.left_out.machines,
         input,
         next_row_id,
         work,
     );
 
-    for (entry, entry_names) in names {
+    let left_out = &mut outcome.left_out;
+    if !left_out.machines.is_empty() {
+        for (index, plan) in plans.iter_mut().enumerate() {
+            // Ghostex AI is one row for every computer (chief.rs `one_ghostex_ai_row`).
+            if dropped.contains(&index) || is_home_entry(plan) {
+                continue;
+            }
+            left_out.take_rows(plan);
+            let own = (plan.remote_machine.as_ref())
+                .map_or(LOCAL_MACHINE_ID, |remote| remote.machine_id.as_str());
+            let shown = match names.get(&index) {
+                Some(chips) => {
+                    (chips.iter()).any(|chip| !left_out.machines.contains(&chip.machine_id))
+                }
+                None => !left_out.machines.contains(own),
+            };
+            if !shown {
+                left_out.groups.insert(plan.group_id.clone());
+            }
+        }
+    }
+    for (entry, mut entry_names) in names {
+        for chip in &mut entry_names {
+            chip.left_out = outcome.left_out.machines.contains(&chip.machine_id);
+        }
         // While another computer is in the list every project names its computers, one only this
         // computer has too; with this computer alone none does. The one No project group names
         // none: its rows carry their computers.
@@ -696,16 +741,14 @@ pub(super) fn merge_machines(
             continue;
         }
         if !guests.is_empty() || entry_names.len() > 1 || plans[entry].remote_machine.is_some() {
-            let several = entry_names.len() > 1;
+            // Of the computers the sidebar shows: with one left there is nothing to choose in this
+            // project, so what it hides doesn't apply.
+            let several = entry_names.iter().filter(|chip| !chip.left_out).count() > 1;
             plans[entry].machine_names = entry_names;
             // CDXC:RemoteMachines 2026-11-18 DECISION:
-            // User: "don't allow me to click on the apple machine logo here to toggle it since it's just 1 machine for this project". A project on one computer has nothing to switch between, so its icon is only a label and a hiding saved while it had other copies no longer applies.
+            // User: "don't allow me to click on the apple machine logo here to toggle it since it's just 1 machine for this project". A project on one computer has nothing to switch between, so its menu only says which one it is on and a hiding saved while it had other copies no longer applies.
             // Ghostex AI's one row has no icon to show a hidden computer again (chief.rs `one_ghostex_ai_row`).
-            let one_row = !input.inputs.settings.unified_sidebar
-                && plans[entry]
-                    .project
-                    .as_ref()
-                    .is_some_and(|project| project.is_home);
+            let one_row = !input.inputs.settings.unified_sidebar && is_home_entry(&plans[entry]);
             if several && !one_row {
                 hide_machines(
                     &mut plans[entry],
@@ -718,8 +761,19 @@ pub(super) fn merge_machines(
         if entry_copies.len() > 1 {
             // CDXC:RemoteMachines 2026-12-28 FIX:
             // User: "on mac 16 why is this project in the sidebar dimmed?". Two other computers had it and the first of them was off. The entry took its state from the first computer in the list alone. It is faded only while none of its computers can be reached, whatever their order; each row says it of its own computer. The entry keeps its first copy's id, name and icon while computers come and go, so it stays the same entry.
-            plans[*entry].is_stale = entry_copies.iter().all(|copy| !copy.connected);
-            plans[*entry].action_target = action_target(&plans[*entry], entry_copies);
+            // The computers it shows, unless it shows none.
+            let hides = |copy: &Copy| {
+                let id = machine_id_of(&copy.machine);
+                outcome.left_out.machines.contains(id)
+                    || (plans[*entry].machine_names.iter())
+                        .any(|chip| chip.machine_id == id && chip.hidden)
+            };
+            let any_shown = entry_copies.iter().any(|copy| !hides(copy));
+            let shown: Vec<&Copy> = (entry_copies.iter())
+                .filter(|copy| !any_shown || !hides(copy))
+                .collect();
+            plans[*entry].is_stale = shown.iter().all(|copy| !copy.connected);
+            plans[*entry].action_target = action_target(&plans[*entry], &shown);
             let listed = Arc::new(project_copies(entry_copies));
             for copy in entry_copies {
                 outcome.copies.insert(copy.group_id.clone(), listed.clone());
@@ -792,6 +846,7 @@ fn nest_guest_threads(
     plans: &mut [GroupPlan],
     thread_rows: &mut BTreeMap<SessionKey, RowRef>,
     offline: &HashSet<MachineId>,
+    left_out: &BTreeSet<String>,
     input: &MergeInput<'_>,
     next_row_id: &mut u64,
     work: &mut SidebarUpdateWork,
@@ -806,6 +861,7 @@ fn nest_guest_threads(
                 let key = row.row.key.clone()?;
                 (row.row.folds_threads()
                     && !key.machine.is_local()
+                    && !left_out.contains(machine_id_of(&key.machine))
                     && !row.row.coordinator_remote_threads.is_empty())
                 .then(|| (index, key, row.row.coordinator_remote_threads.clone()))
             })
@@ -831,7 +887,7 @@ fn nest_guest_threads(
                 continue;
             };
             // A computer left out of the list leaves out its threads too.
-            if offline.contains(&key.machine) {
+            if offline.contains(&key.machine) || left_out.contains(machine_id_of(&key.machine)) {
                 continue;
             }
             let to = plans[entry].group_id.clone();
@@ -852,14 +908,14 @@ fn nest_guest_threads(
 /// Leaves out the rows of the computers the user hid in this entry, and marks their chips.
 ///
 /// CDXC:RemoteMachines 2026-11-15 DECISION:
-/// User, of the computer icons after a project's name: "please allow clicking on machines here to toggle showing or hiding their sessions in that project". A click on a computer's icon hides that computer's sessions in that project only (Pinned and every other section, since the rows never reach the group), and a second click shows them again. The choice is per project row and per computer and is kept with the sidebar's other collapse state (`hiddenProjectMachinesByKey`), so it survives restarts. A hidden computer's icon draws dimmed; while one of the rows it hides waits on the user (an approval, a question, or an unseen finished turn), the dimmed icon carries that row's status dot, the most urgent one, so hiding never swallows a request. The project's own header counts leave hidden rows out. A row with no store key (a browser tab, which is host state) counts as this computer's.
+/// User, of the computer icons after a project's name: "please allow clicking on machines here to toggle showing or hiding their sessions in that project". Since 2027-01-01 the icons are gone and the list is Computers in the project's ⋯ menu (`computers.rs`). Unticking a computer there hides its sessions in that project only (Pinned and every other section, since the rows never reach the group), and ticking it shows them again. The choice is per project row and per computer and is kept with the sidebar's other collapse state (`hiddenProjectMachinesByKey`), so it survives restarts. While a project hides some, its header says "2 of 3"; while one of the hidden rows waits on the user (an approval, a question, or an unseen finished turn), that carries the row's status dot, the most urgent one, so hiding never swallows a request. The project's own header counts leave hidden rows out. A row with no store key (a browser tab, which is host state) counts as this computer's.
 fn hide_machines(plan: &mut GroupPlan, hidden: &BTreeSet<String>) {
     if hidden.is_empty() {
         return;
     }
     let group_id = plan.group_id.clone();
     let mut hidden_ids: Vec<(String, Option<super::view::NeedsYou>)> = Vec::new();
-    for chip in &mut plan.machine_names {
+    for chip in plan.machine_names.iter_mut().filter(|chip| !chip.left_out) {
         chip.hidden = hidden.contains(&super::inputs::project_machine_key(
             &group_id,
             &chip.machine_id,
@@ -872,12 +928,7 @@ fn hide_machines(plan: &mut GroupPlan, hidden: &BTreeSet<String>) {
         return;
     }
     plan.rows.retain(|row| {
-        let machine_id = row
-            .row
-            .key
-            .as_ref()
-            .and_then(|key| key.machine.remote_id())
-            .unwrap_or(LOCAL_MACHINE_ID);
+        let machine_id = row_machine_id(&row.row);
         let Some((_, needs_you)) = hidden_ids.iter_mut().find(|(id, _)| id == machine_id) else {
             return true;
         };
@@ -896,13 +947,9 @@ fn hide_machines(plan: &mut GroupPlan, hidden: &BTreeSet<String>) {
     }
 }
 
-/// Approval outranks a question, which outranks an unseen finished turn (`SessionRow::needs_you`).
-fn urgency(wait: super::view::NeedsYou) -> u8 {
-    match wait {
-        super::view::NeedsYou::Approval => 3,
-        super::view::NeedsYou::Question => 2,
-        super::view::NeedsYou::Attention => 1,
-    }
+/// Whether an entry is Ghostex AI's group.
+fn is_home_entry(plan: &GroupPlan) -> bool {
+    (plan.project.as_ref()).is_some_and(|project| project.is_home)
 }
 
 /// The computers whose projects the one list has, this one first.
@@ -1136,7 +1183,7 @@ pub(super) const NO_PROJECT_KEY: &str = "no-project:";
 /// Chat (header button) starts on the copy the entry is drawn as, this computer's.
 ///
 /// CDXC:Projects 2026-12-01 DECISION:
-/// User, of three "No project" groups in the sidebar, one per computer: "merge these 3 pls (No project) like we did for Ghostex AI". With computers combined, every computer's No project project (`is_no_project`) has the same key, so they are one "No project" group whose header names no computer; its chats from every computer are one list (Pinned included), each chat keeping its computer's icon on its row. Separate by machine still draws one per computer tab. User (Q313 "This computer"): New Chat, from the header button, starts on this computer (the entry is drawn as this computer's copy), not on the copy a chat last started in as other merged projects do (Q1353). The phone matches (apps/mobile/app/src/contract/mergedComputers.ts `keyOf`, components/sessions/drawerModel.ts `withOrigins`; Q314 "Phone too").
+/// User, of three "No project" groups in the sidebar, one per computer: "merge these 3 pls (No project) like we did for Ghostex AI". With computers combined, every computer's No project project (`is_no_project`) has the same key, so they are one "No project" group whose header names no computer; its chats from every computer are one list (Pinned included), each chat keeping its computer's icon on its row. User (Q313 "This computer"): New Chat, from the header button, starts on this computer (the entry is drawn as this computer's copy), not on the copy a chat last started in as other merged projects do (Q1353). The phone matches (apps/mobile/app/src/contract/mergedComputers.ts `keyOf`, components/sessions/drawerModel.ts `withOrigins`; Q314 "Phone too").
 fn is_one_no_project_entry(plan: &GroupPlan) -> bool {
     plan.project
         .as_ref()
@@ -1244,9 +1291,9 @@ fn subgroups_after(plans: &[GroupPlan], index: usize) -> std::ops::Range<usize> 
 /// The copy an entry's creating actions go to, when that is not the entry's own: the one its newest
 /// session started in, or for No project the entry's own. A copy whose computer can't be reached
 /// takes them only while no other can.
-fn action_target(plan: &GroupPlan, copies: &[Copy]) -> Option<PlanActionTarget> {
+fn action_target(plan: &GroupPlan, copies: &[&Copy]) -> Option<PlanActionTarget> {
     let takes_new = |copy: &&Copy| copy.connected || plan.is_stale;
-    let mut open = copies.iter().filter(takes_new);
+    let mut open = copies.iter().copied().filter(takes_new);
     let newest = plan
         .rows
         .iter()

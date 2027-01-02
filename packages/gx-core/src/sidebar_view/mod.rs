@@ -16,6 +16,7 @@ mod chief;
 mod close_after_done;
 pub(crate) mod close_successor;
 pub(crate) mod collections;
+mod computers;
 mod daemon_wait;
 mod draft_arrivals;
 mod drop_landing;
@@ -31,8 +32,6 @@ mod lanes;
 mod links;
 mod machine_connection;
 pub(crate) mod machine_spaces;
-mod machine_switch;
-mod machine_tab_layout;
 mod machines;
 pub(crate) mod membership;
 pub(crate) mod merged;
@@ -85,9 +84,7 @@ mod worktree_fold;
 pub(crate) use worker_order::{crew_order, WorkerFacts};
 pub use worker_order::{CrewOrder, WorkerOrder};
 
-pub use active_projects::{
-    project_list_merges_machines, ACTIVE_RECENT_MS, ACTIVE_SPACE_ID, ACTIVE_SPACE_LABEL,
-};
+pub use active_projects::{ACTIVE_RECENT_MS, ACTIVE_SPACE_ID, ACTIVE_SPACE_LABEL};
 pub use armed_actions::{
     armed_actions_by_session, has_armed_actions, ArmedAction, ARMED_ACTION_CLOSE_AFTER_DONE,
     ARMED_ACTION_DELAYED_SEND,
@@ -101,6 +98,7 @@ pub use close_successor::{
     close_project_successor_group_order, first_awake_successor_session_id, is_awake_successor_row,
 };
 pub use collections::{Collection, CollectionsState};
+pub use computers::{most_urgent, ListedComputer};
 pub use daemon_wait::{
     DAEMON_RETRY_INTERVAL_MS, SERVICE_START_FAILED_TITLE, SESSIONS_LOADING_DETAIL,
     SESSIONS_LOADING_TITLE,
@@ -135,12 +133,6 @@ pub use links::{
 pub use machine_connection::{
     machine_state_copy, machine_state_is_busy, machine_state_is_failure, machine_state_short_word,
     THIS_COMPUTER_NOTICE_STATE,
-};
-pub use machine_switch::{
-    machine_switch_memory, plan_machine_switch_restore, MACHINE_SESSION_MEMORY_SPACE_ID,
-};
-pub use machine_tab_layout::{
-    machine_tab_layout, machine_tab_reveal_offset, machine_tabs_out_of_view, MachineTabLayout,
 };
 pub use machines::{finished_turn_waits_for_crew, ghostex_ai_activity, ghostex_ai_status};
 pub use merged_order::{merged_projects_as_drawn, MergedProjectRow};
@@ -186,10 +178,10 @@ pub use view::{
     rename_shake_key, CollectionView, CoordinatorBadge, CoordinatorBadgeTone, DelayedSendView,
     EmptyState, FoldedStatus, FoldedWorktree, GroupActionTarget, GroupCore, GroupSummary,
     GroupView, LabelDeadline, LaneView, MachineChip, MachineFold, MachineNotice, MachineSummary,
-    MachineTabView, NeedsYou, OrderItem, OrderKind, ProjectContextView, ProjectCopy,
-    RemoteMachineView, RowNesting, RowWorktree, SectionView, SessionMenuFacts, SessionRow,
-    SessionTiming, SessionView, ShowAllProjectsRow, SidebarView, SpaceFirstProject, SpaceSavedIcon,
-    SpaceView, ThreadTally, TileStatus, WorktreeView, RENAME_SHAKE_FRESH_MS,
+    NeedsYou, OrderItem, OrderKind, ProjectContextView, ProjectCopy, RemoteMachineView, RowNesting,
+    RowWorktree, SectionView, SessionMenuFacts, SessionRow, SessionTiming, SessionView,
+    ShowAllProjectsRow, SidebarView, SpaceFirstProject, SpaceSavedIcon, SpaceView, ThreadTally,
+    TileStatus, WorktreeView, RENAME_SHAKE_FRESH_MS,
 };
 pub use work::{
     CleanupKept, CoordinatorMergedWorktree, CoordinatorMergedWorktrees, SessionWork,

@@ -194,6 +194,26 @@ impl GhostexGpuiApp {
         chats.map(|chat| (chat.shell_session_id, &chat.view))
     }
 
+    /// The chat in the strip whose box has the keyboard, whatever island is focused.
+    pub(crate) fn island_chat_with_composer_focus(
+        &self,
+        window: &Window,
+        cx: &gpui::App,
+    ) -> Option<ContentId> {
+        self.islands.chats.iter().find_map(|(id, chat)| {
+            chat.view
+                .read(cx)
+                .composer_focus_handle(cx)
+                .is_some_and(|input| input.is_focused(window))
+                .then_some(*id)
+        })
+    }
+
+    /// Whether a chat box in the strip has the keyboard, whatever island is focused.
+    pub(crate) fn island_chat_composer_focused(&self, window: &Window, cx: &gpui::App) -> bool {
+        self.island_chat_with_composer_focus(window, cx).is_some()
+    }
+
     /// The sessions of the strip that can be read, so what they finished counts as seen: not the
     /// small ones of the overview, or on the way there. A popup says so itself of the ones in it.
     pub(crate) fn island_keys_read(&self, cx: &gpui::App) -> Vec<SessionKey> {
@@ -403,6 +423,13 @@ impl GhostexGpuiApp {
     }
 
     pub(super) fn islands_focus_moved(&mut self, cx: &mut Context<Self>) {
+        if self
+            .islands
+            .agent_shown_page
+            .is_some_and(|id| self.islands.focused != Some(id))
+        {
+            self.islands.agent_shown_page = None;
+        }
         let focused = self
             .islands
             .focused
@@ -855,6 +882,8 @@ impl GhostexGpuiApp {
                     };
                     let mut waits = self.island_face(row, face.body);
                     waits.terminal = self.island_waits(id) == Some(true);
+                    waits.computer =
+                        (self.terminal_tab_computer(row, false)).filter(|_| waits.terminal);
                     return Some((id, waits));
                 }
                 let key = self.islands.contents.key(id)?;
@@ -868,6 +897,10 @@ impl GhostexGpuiApp {
                 // The popup draws it, also while its island still fades.
                 let body = body.filter(|_| !self.is_popped_out(id));
                 let mut face = self.island_face(key, body);
+                let kind = self.island_content(id, cx).map(|content| content.kind);
+                if kind == Some(ContentKind::Terminal) {
+                    face.computer = self.terminal_tab_computer(key, true);
+                }
                 face.heard = playing.as_ref().is_some_and(|playing| {
                     let machine = key.machine.remote_id().unwrap_or("local");
                     playing.starts_with(&crate::app::native_chat::sounds::chat_sound_prefix(
@@ -908,6 +941,7 @@ impl GhostexGpuiApp {
                 view_icon: None,
                 view_rows: Vec::new(),
                 terminal: false,
+                computer: None,
                 page: None,
                 heard: false,
                 dot: None,
@@ -955,6 +989,7 @@ impl GhostexGpuiApp {
                 || self
                     .failed_start(key)
                     .is_some_and(|failed| failed.is_terminal()),
+            computer: None,
             page: None,
             heard: false,
             dot: state.map(|(color, _)| color),

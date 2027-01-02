@@ -920,6 +920,9 @@ pub struct GhostexGpuiApp {
     pub(crate) pending_keyboard_handoff_returns_from_modal: bool,
     /// The pending handoff was asked for while a dialog was already open.
     pub(crate) pending_keyboard_handoff_over_dialog: bool,
+    /// An agent's `--show` request is being pressed by the app: the keyboard stays where it is
+    /// (CDXC:SwitchRequests 2026-12-31).
+    pub(crate) agent_show_press: bool,
     /// The composited terminal the keyboard router currently treats as owner, with the native root it was claimed on, so a terminal that stops rendering can be released.
     pub(crate) composited_terminal_keyboard_owner: Option<(usize, GpuiEngineTerminalEventTarget)>,
     pub(crate) agents_terminal_startup_body_slot_geometries:
@@ -1017,6 +1020,9 @@ pub struct GhostexGpuiApp {
     stack up the screen one toast at a time.
     */
     pub(crate) main_window_bounds: Bounds<Pixels>,
+    /// How far in the window's content starts from `main_window_bounds`: the frame the app draws
+    /// itself on Linux, 0 elsewhere.
+    pub(crate) main_window_edge: f32,
     pub(crate) main_window_display_id: Option<gpui::DisplayId>,
     /// The toast stack drawn inside the main window above the chat's controls
     /// (window/toast/placement.rs).

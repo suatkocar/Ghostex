@@ -433,8 +433,8 @@ pub fn usage() -> String {
             "Add, remove, rename, set icon, move, or attach extra folders to a project",
         ),
         format_help_command(
-            "open | o <path...> | edit | e <file...> | terminal | t [--cwd path] [-- cmd...]",
-            "Open paths in Ghostex, edit files in embedded Code, or start a Quick terminal",
+            "open | o <path...> [--show] | edit | e <file...> | terminal | t [--cwd path] [-- cmd...]",
+            "Open paths in Ghostex (--show, when the user asked you to open or show a file: comes to the front when its own project is on screen and the file opens inside it in Files or Ghostex's Browser), edit files in embedded Code, or start a Quick terminal",
         ),
         format_help_command(
             "quick-actions --help | run-action <id> --project-id <id> [--scope project|global] | run-in-terminal ...",
@@ -716,6 +716,10 @@ pub fn usage_all() -> String {
         format_help_command(
             "client-error --client mobile --category mobile_connect_failed [--reason <r>] [--json]",
             "Report a mobile connection failure reason to local usage analytics",
+        ),
+        format_help_command(
+            "phone-log [--last <n>] [--since <minutes>] [--slow <n>] [--phone <id>] [--from <folder>] [--json]",
+            "Show where the time went when a phone with the Net Test app connected or opened a chat",
         ),
         format_help_command(
             "paired-device-seen --device-id <id> --json",

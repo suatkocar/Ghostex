@@ -137,8 +137,6 @@ pub(crate) const SIDEBAR_MENU_TWO_LINE_ROW_HEIGHT: f32 = 44.0;
 /// A row the menu points out with a note of up to two lines under its label (`callout`, the
 /// feedback bar's dismissal: native_sidebar/feedback_bar.rs).
 pub(crate) const SIDEBAR_MENU_CALLOUT_ROW_HEIGHT: f32 = 64.0;
-/// A menu's main action, drawn filled (`primary`, a computer tile's card: native_sidebar/machines.rs).
-pub(crate) const SIDEBAR_MENU_PRIMARY_ROW_HEIGHT: f32 = 40.0;
 pub(crate) const SIDEBAR_MENU_HEADING_HEIGHT: f32 = 24.0;
 pub(crate) const SIDEBAR_MENU_SEPARATOR_HEIGHT: f32 = 13.0;
 /// Under the rows below the scrolling ones (`foot`), before the zoom.
@@ -286,9 +284,44 @@ pub(crate) const MENU_MAX_WIDTH: f32 = 400.0;
 /// The button that leaves only its row ticked (`only`): its word, and the room on either side.
 pub(crate) const ONLY_LABEL: &str = "Only";
 pub(crate) const ONLY_PADDING: f32 = 6.0;
+/// The dot of a chat a row hides, before the zoom.
+pub(crate) const WAIT_DOT: f32 = 7.0;
 /// Between a row's parts, and the size of its icons at the end (an arrow, a tick, a pin).
 const ROW_GAP: f32 = 8.0;
 const ROW_END_ICON: f32 = 14.0;
+
+fn has_unfolded(rows: &[Value]) -> bool {
+    rows.iter().any(|row| row["fold"] == true)
+}
+
+/// A list with the rows after its `fold` row standing in it (`open`), or held in the row
+/// (`folded`), which keeps the menu as wide as they need.
+fn with_fold(mut rows: Vec<Value>, open: bool) -> Vec<Value> {
+    let Some(at) = rows.iter().position(|row| row["fold"].is_boolean()) else {
+        return rows;
+    };
+    if has_unfolded(&rows) == open {
+        return rows;
+    }
+    if open {
+        let folded = rows[at]
+            .as_object_mut()
+            .and_then(|row| row.remove("folded"));
+        if let Some(Value::Array(folded)) = folded {
+            rows.splice(at + 1..at + 1, folded);
+        }
+    } else {
+        let folded = rows.split_off(at + 1);
+        rows[at]["folded"] = Value::Array(folded);
+    }
+    rows[at]["fold"] = Value::Bool(open);
+    rows
+}
+
+/// The name of the list of computers `rows` is (gx-core sidebar_menu/computers.rs).
+fn computers_list_name(rows: &Value) -> Option<&str> {
+    rows[0][ghostex_gx_core::COMPUTERS_LIST_KEY].as_str()
+}
 
 #[derive(Clone)]
 pub(crate) struct SidebarMenuPanel {
@@ -594,6 +627,18 @@ impl SidebarMenuPanel {
             .or_else(|| selected.and_then(|selected| self.selectable_near(selected)));
     }
 
+    /// Folds or unfolds the rows its `fold` row holds.
+    pub(crate) fn toggle_fold(&mut self) {
+        let open = has_unfolded(self.all_items());
+        let rows = with_fold(self.all_items().to_vec(), !open);
+        self.replace_items_in_place(rows);
+        // At the end of a long menu they unfold below its edge: as many as fit come into view.
+        let head = self.items.iter().position(|item| item["fold"] == true);
+        if let Some(head) = head {
+            self.scroll.scroll_to_top_of_item(head);
+        }
+    }
+
     /// A row's height, before the zoom: a separator's, a heading's, or a selectable row's.
     ///
     /// CDXC:Sidebar 2026-11-01 DECISION:
@@ -612,15 +657,13 @@ impl SidebarMenuPanel {
             SIDEBAR_MENU_HEADING_HEIGHT
         } else if item["callout"] == true {
             SIDEBAR_MENU_CALLOUT_ROW_HEIGHT
-        } else if item["primary"] == true {
-            SIDEBAR_MENU_PRIMARY_ROW_HEIGHT
         } else if (self.search.is_some() || item["twoLineRow"] == true)
             && item["detail"]
                 .as_str()
                 .is_some_and(|detail| !detail.is_empty())
         {
             // `twoLineRow`: a menu that is not searchable asks for the two-line height per row
-            // (the folded computers button's, native_sidebar/machines.rs); the rest keep theirs.
+            // (the Inbox's, native_inbox/menus.rs); the rest keep theirs.
             SIDEBAR_MENU_TWO_LINE_ROW_HEIGHT
         } else {
             SIDEBAR_MENU_ROW_HEIGHT
@@ -1053,10 +1096,6 @@ impl SidebarMenuPanel {
         let hover_pin = row_has_hover_pin(item);
 
         let mut label = text(&item["label"], if heading { 11.0 } else { 13.0 });
-        if item["primary"] == true {
-            // Semibold runs wider.
-            label *= 1.06;
-        }
         if item["tag"].is_string() {
             // The chip's 5px of padding, its border and the 4px before it.
             label += 16.0 + text(&item["tag"], 11.0);
@@ -1146,6 +1185,15 @@ impl SidebarMenuPanel {
         }
         if picks {
             part(ONLY_PADDING * 2.0 + self.text_width(ONLY_LABEL, 11.0));
+        }
+        // A computer's icon, and the dot of a chat it hides: kept while it shows, so the list stays
+        // as wide when it is hidden.
+        let computer = item["computerIcon"].is_string();
+        if computer {
+            part(16.0);
+        }
+        if computer || item["wait"].is_string() {
+            part(WAIT_DOT);
         }
         if item["fold"].is_boolean() {
             part(ROW_END_ICON);
@@ -1256,7 +1304,9 @@ impl SidebarMenuPanel {
         {
             // Beside the menu the panel has its own width and the room's height to fit in, not
             // the sidebar's.
-            let height = wanted.min((room.size.height - margin * 2.0).max(gpui::px(0.0)));
+            let height = wanted
+                .min(self.max_height.unwrap_or(wanted))
+                .min((room.size.height - margin * 2.0).max(gpui::px(0.0)));
             if let Some(origin) = submenu_origin_beside(
                 parent,
                 row,
@@ -1425,6 +1475,9 @@ impl SidebarMenuState {
                 return Some(command.to_string());
             }
             let label = item["label"].as_str().unwrap_or_default();
+            if let Some(name) = computers_list_name(&item["children"]) {
+                return Some(format!("computers:{name}"));
+            }
             if item["children"].is_array() && label == ghostex_gx_core::SHOW_ONLY_TAGGED_LABEL {
                 return Some(format!("submenu:{label}"));
             }
@@ -1456,6 +1509,12 @@ impl SidebarMenuState {
         /// row (Show only tagged, or a page after Back) draws that row's own copy of its rows.
         fn update(item: &mut Value, current: &std::collections::HashMap<String, Value>) {
             if let Some(updated) = refresh_key(item).and_then(|key| current.get(&key)) {
+                // Its rows come and go with the computers.
+                if computers_list_name(&item["children"]).is_some() {
+                    item["suffix"] = updated["suffix"].clone();
+                    item["children"] = updated["children"].clone();
+                    return;
+                }
                 if item.get("children").is_some() && updated["suffix"].is_string() {
                     item["suffix"] = updated["suffix"].clone();
                 }
@@ -1472,6 +1531,17 @@ impl SidebarMenuState {
             }
         }
         for panel in &mut self.panels {
+            let list = (panel.all_items().first())
+                .and_then(|row| row[ghostex_gx_core::COMPUTERS_LIST_KEY].as_str())
+                .and_then(|name| current.get(&format!("computers:{name}")))
+                .and_then(|item| item["children"].as_array());
+            if let Some(rows) = list {
+                let rows = with_fold(rows.clone(), has_unfolded(panel.all_items()));
+                if rows != panel.all_items() {
+                    panel.replace_items_in_place(rows);
+                }
+                continue;
+            }
             for item in panel
                 .items
                 .iter_mut()

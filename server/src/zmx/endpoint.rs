@@ -1541,6 +1541,8 @@ pub fn dispatch_zmx_session_interaction_endpoint(
             if params.get("withPrompt").and_then(Value::as_bool) == Some(true) {
                 let at_prompt = super::zmx_session_is_at_prompt(&zmx_name);
                 output.insert("atPrompt".to_string(), Value::Bool(at_prompt));
+                let idle = at_prompt && super::zmx_session_is_idle(&zmx_name);
+                output.insert("idle".to_string(), Value::Bool(idle));
             }
             let (text, suggestion) = super::read_text_suggestion::mark_claude_input_suggestion(
                 agent.as_deref(),
@@ -1613,6 +1615,7 @@ pub fn prepare_focus_session_renderer_command(
     let lifecycle = read_lifecycle_params(params)?;
     let session = require_session(repository, &lifecycle)?;
     let mut payload = params.clone();
+    crate::switch_requests::take_show_flag(&mut payload);
     payload.insert("projectId".to_string(), json!(lifecycle.project_id));
     payload.insert("sessionId".to_string(), json!(lifecycle.session_id));
     Ok((session, payload))

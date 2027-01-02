@@ -27,11 +27,10 @@ use super::spaces::{
     SpaceSelection, SpacesState, OTHER_SPACE_ICON, OTHER_SPACE_ID, OTHER_SPACE_LABEL,
 };
 use super::view::{
-    CollectionView, EmptyState, GroupSummary, GroupView, MachineSummary, MachineTabView, OrderItem,
-    OrderKind, SessionRow, ShowAllProjectsRow, SidebarView, SpaceProject, SpaceSavedIcon,
-    SpaceView,
+    CollectionView, EmptyState, GroupSummary, GroupView, MachineSummary, OrderItem, OrderKind,
+    SessionRow, ShowAllProjectsRow, SidebarView, SpaceProject, SpaceSavedIcon, SpaceView,
 };
-use crate::keys::{parse_workspace_subgroup_id, MachineId, ProjectKey};
+use crate::keys::{parse_workspace_subgroup_id, ProjectKey};
 
 /// Everything the top level reads.
 pub(crate) struct AssembleInput<'a> {
@@ -44,6 +43,9 @@ pub(crate) struct AssembleInput<'a> {
     pub(crate) active_facts: &'a ActiveFacts,
     /// The Ghostex AI chats its one row stands for, by its group (`chief.rs` `one_ghostex_ai_row`).
     pub(crate) ghostex_ai_not_drawn: &'a [(String, std::sync::Arc<SessionRow>)],
+    /// The groups only computers left out of the sidebar have (`computers.rs`).
+    pub(crate) left_out_groups: &'a BTreeSet<String>,
+    pub(crate) computers: Vec<super::computers::ListedComputer>,
     pub(crate) builds: &'a BTreeMap<String, GroupBuild>,
     pub(crate) meta: &'a ProjectMeta,
     pub(crate) ui: &'a SidebarUiState,
@@ -65,8 +67,6 @@ pub(crate) struct AssembleInput<'a> {
     pub(crate) local_machine_loaded: bool,
     /// The ticked tag filters' names, for the empty list's hint.
     pub(crate) tag_filter_labels: Vec<String>,
-    /// The badge counts of every machine tab.
-    pub(crate) machine_summaries: &'a BTreeMap<MachineId, MachineSummary>,
     /// Whether ANY machine draws a project group. Asked only when the two cheaper inventory tests
     /// both say no, so it is a closure rather than a value.
     pub(crate) any_machine_draws_a_project: &'a dyn Fn() -> bool,
@@ -499,7 +499,7 @@ pub(crate) fn assemble(input: AssembleInput<'_>) -> (SidebarView, Vec<GroupView>
     };
     let mut left_out: Vec<GroupView> = Vec::new();
     for plan in input.plans {
-        if is_unlisted_group(&plan.group_id) {
+        if is_unlisted_group(&plan.group_id) || input.left_out_groups.contains(&plan.group_id) {
             continue;
         }
         let Some(build) = input.builds.get(&plan.group_id) else {
@@ -840,40 +840,6 @@ pub(crate) fn assemble(input: AssembleInput<'_>) -> (SidebarView, Vec<GroupView>
             machine_summary.count_row(session);
         }
     }
-    // The selected machine's tab draws the counts of the list just built; every other tab draws the
-    // ones counted off the store, which is the same number by another route. The one-list sidebar
-    // has no machine tabs (`merged.rs`).
-    let machines: Vec<MachineTabView> = input
-        .host
-        .machines
-        .iter()
-        // Separate by machine keeps its tabs while Active projects merges the list.
-        .filter(|_| !input.host.merge_machines || input.settings.separate_by_machine)
-        .map(|machine| {
-            let counts = if machine.machine_id == input.ui.selected_machine_id {
-                machine_summary
-            } else {
-                input
-                    .machine_summaries
-                    .get(&machine_key(&machine.machine_id))
-                    .copied()
-                    .unwrap_or_default()
-            };
-            MachineTabView {
-                id: machine.machine_id.clone(),
-                label: machine.label.clone(),
-                state: machine.state.clone(),
-                message: machine.message.clone(),
-                working_count: counts.working_count,
-                attention_count: counts.attention_count,
-                background_work_count: counts.background_work_count,
-                question_count: counts.question_count,
-                approval_count: counts.approval_count,
-                failed_count: counts.failed_count,
-            }
-        })
-        .collect();
-
     let view = SidebarView {
         // `state.hasReceivedSnapshot` is this computer's, whichever machine tab is selected, and
         // the host's unavailable clock stands in for it once it has been seen down.
@@ -882,7 +848,6 @@ pub(crate) fn assemble(input: AssembleInput<'_>) -> (SidebarView, Vec<GroupView>
         // the store. A tab this says `false` for keeps whatever the caller drew.
         supported: input.host.feeds(&input.ui.selected_machine_id),
         selected_machine_id: input.ui.selected_machine_id.clone(),
-        machines,
         scroll_scope: format!(
             "{}|{}",
             input.ui.selected_machine_id,
@@ -923,6 +888,7 @@ pub(crate) fn assemble(input: AssembleInput<'_>) -> (SidebarView, Vec<GroupView>
         // Filled by the caller from the merge (`merged.rs`).
         project_copies: Default::default(),
         merged_project_rows: Vec::new(),
+        computers: input.computers.clone(),
         active_facts: Default::default(),
         rows_wait_until_ms: None,
         show_all_projects_row: (empty_projects > 0).then_some(ShowAllProjectsRow {
@@ -1049,6 +1015,24 @@ fn empty_state(
         || input.host.recent_project_count > 0
         || !input.plans.is_empty()
         || (input.any_machine_draws_a_project)();
+    if known
+        && input.ui.selected_tag_filters.is_empty()
+        && input.computers.iter().any(|computer| computer.hidden)
+    {
+        let none = input.computers.iter().all(|computer| computer.hidden);
+        return EmptyState {
+            loading,
+            error,
+            can_add_project,
+            copy: match none {
+                true => "No computer is picked.",
+                false => "Nothing on the computers shown here.",
+            }
+            .to_string(),
+            detail: "Choose them in Sort & Filter > Computers".to_string(),
+            ..EmptyState::default()
+        };
+    }
     // CDXC:Sidebar 2026-10-31 DECISION:
     // User (Q853, issue #359, "hint and heading"): a tag filter that matches nothing says what happened and how to tag a session, with a Clear filter button, instead of reading "No projects". The reporter: "A short hint in the empty filter result ("No sessions tagged X. Right-click a session > Tag As") would help."
     if known && !input.ui.selected_tag_filters.is_empty() {
@@ -1420,15 +1404,6 @@ fn mark_inactive_projects(groups: &mut [GroupView]) {
             core.summary.inactive = inactive;
             group.core = std::sync::Arc::new(core);
         }
-    }
-}
-
-/// The store's key for a machine tab id.
-fn machine_key(machine_id: &str) -> MachineId {
-    if machine_id == LOCAL_MACHINE_ID {
-        MachineId::Local
-    } else {
-        MachineId::Remote(machine_id.to_string())
     }
 }
 

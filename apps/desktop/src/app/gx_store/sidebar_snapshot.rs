@@ -34,7 +34,7 @@ use ghostex_gx_core::{
 use serde_json::{Map, Value, json};
 
 use crate::app::native_sidebar::model::{
-    NativeSidebarCollection, NativeSidebarGroup, NativeSidebarMachine, NativeSidebarOrderItem,
+    NativeSidebarCollection, NativeSidebarGroup, NativeSidebarOrderItem,
     NativeSidebarRenameRequest, NativeSidebarRevealRequest, NativeSidebarSection,
     NativeSidebarSession, NativeSidebarSnapshot,
 };
@@ -496,30 +496,11 @@ pub(super) fn snapshot_from_view(
             "clearTagFilters": view.empty_state.clear_tag_filters,
         }),
         machine_notice: view.machine_notice.clone(),
+        computers_left_out: computers_left_out(view),
         show_all_projects_row: view.show_all_projects_row,
         hud: std::sync::Arc::clone(input.hud),
         groups,
         selected_machine_id: view.selected_machine_id.clone(),
-        machines: view
-            .machines
-            .iter()
-            .map(|machine| NativeSidebarMachine {
-                working_count: machine.working_count,
-                attention_count: machine.attention_count,
-                background_work_count: machine.background_work_count,
-                question_count: machine.question_count,
-                approval_count: machine.approval_count,
-                failed_count: machine.failed_count,
-                id: machine.id.clone(),
-                label: machine.label.clone(),
-                state: machine.state.clone(),
-                // The sanitized failure summary the header shows under a machine that could not
-                // connect: this app's own, from the connect transition that produced it
-                // (os_integration/toast_and_status_dispatch.rs), carried into the tabs by
-                // `remote_machine_tabs`.
-                message: machine.message.clone(),
-            })
-            .collect(),
         spaces: view
             .spaces
             .iter()
@@ -595,6 +576,23 @@ pub(super) fn snapshot_from_view(
     };
     cache.phases.tail_us = phase.elapsed().as_micros() as u64;
     (snapshot, retired)
+}
+
+/// The line above the projects, while the whole sidebar leaves computers out.
+pub(crate) fn computers_left_out(
+    view: &SidebarView,
+) -> Option<crate::app::native_sidebar::computers_line::ComputersLeftOut> {
+    let computers = &view.computers;
+    let hidden = || computers.iter().filter(|computer| computer.hidden);
+    let count = hidden().count();
+    (count > 0).then(
+        || crate::app::native_sidebar::computers_line::ComputersLeftOut {
+            shown: computers.len() - count,
+            all: computers.len(),
+            wait: ghostex_gx_core::most_urgent(hidden().map(|computer| computer.hidden_needs_you))
+                .map(|wait| wait.as_str().to_string()),
+        },
+    )
 }
 
 /// The sidebar's own menu, kept until one of the inputs it reads moves.
@@ -713,21 +711,14 @@ pub(super) fn group_element(
         machine_names: core
             .machine_names
             .iter()
-            // The computer's name and id: its chip draws the computer's icon (gx-core
-            // computer_icons.rs).
+            // One left out of the whole sidebar isn't part of this project's choice.
+            .filter(|chip| !chip.left_out)
             .map(
                 |chip| crate::app::native_sidebar::model::SidebarMachineChip {
                     name: chip.name.clone(),
                     machine_id: chip.machine_id.clone(),
                     hidden: chip.hidden,
-                    hidden_needs_you: chip.hidden_needs_you.map(|wait| {
-                        match wait {
-                            ghostex_gx_core::NeedsYou::Approval => "approval",
-                            ghostex_gx_core::NeedsYou::Question => "question",
-                            ghostex_gx_core::NeedsYou::Attention => "attention",
-                        }
-                        .to_string()
-                    }),
+                    hidden_needs_you: chip.hidden_needs_you.map(|wait| wait.as_str().to_string()),
                 },
             )
             .collect(),

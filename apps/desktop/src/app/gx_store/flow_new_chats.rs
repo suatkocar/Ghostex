@@ -19,6 +19,9 @@ const MAKING: Duration = Duration::from_secs(60);
 impl GhostexGpuiApp {
     /// The strip `session` is in, or goes in when no list has it yet; `None` when nobody can say.
     pub(crate) fn gx_store_flow_lane_of(&self, session: &SessionKey) -> Option<String> {
+        if let Some(lane) = self.gx_store.flow_lanes.put.get(session) {
+            return Some(lane.clone());
+        }
         match self.gx_store_flow_place(session) {
             Some(place) => Some(place.lane.clone()),
             // No list has a side chat: it is where its main chat is.
@@ -147,8 +150,8 @@ impl GhostexGpuiApp {
     }
 
     /// New session, from its button, its key or an empty window: in the project of the strip in view,
-    /// on that computer, else where Classic starts one. When the picked Space has not got that, it is the
-    /// project used last in this one, or no project at Home.
+    /// on that computer while the sidebar shows it, else where Classic starts one. When the picked
+    /// Space has not got that, it is the project used last in this one, or no project at Home.
     pub(crate) fn gx_store_start_flow_chat(&mut self, cx: &mut gpui::Context<Self>) {
         self.gx_store_start_flow_chat_for(true, cx);
     }
@@ -197,7 +200,13 @@ impl GhostexGpuiApp {
     ) -> Option<ProjectKey> {
         let here = self.islands_project_in_view(cx);
         let here = here.filter(|project| !self.gx_store_is_system_project(project));
-        here.or_else(|| self.gx_store_flow_project_to_start_in())
+        let project = here.or_else(|| self.gx_store_flow_project_to_start_in())?;
+        // On a computer the sidebar shows, unless that copy would take the window to another workspace.
+        let view = self.gx_store.sidebar_list.view();
+        let shown =
+            ProjectKey::parse_sidebar_group_id(&view.shown_copy(&project.to_sidebar_group_id()));
+        let shown = shown.filter(|copy| self.foreign_workspace_of_project(copy).is_none());
+        Some(shown.unwrap_or(project))
     }
 
     /// New coordinator asked for a chat and this empty one is it. One that is not drawn yet takes
