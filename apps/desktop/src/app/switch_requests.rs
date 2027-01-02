@@ -249,6 +249,10 @@ impl GhostexGpuiApp {
         {
             return false;
         }
+        // Linux and Windows do not move `shell_focus` to a page that is clicked, so ask the pages.
+        if !self.islands_on() && self.classic_page_has_keyboard(cx) {
+            return false;
+        }
         if self.islands_on() {
             if self.islands_covered() {
                 return false;
@@ -257,6 +261,14 @@ impl GhostexGpuiApp {
                 || self.island_terminal_has_keyboard(window, cx);
         }
         agent_show_keyboard_allows(&self.shell_keyboard_owner())
+    }
+
+    fn classic_page_has_keyboard(&self, cx: &gpui::App) -> bool {
+        let views = self.project_workarea_runtime_cef_surfaces.values();
+        self.browser_surfaces
+            .values()
+            .chain(views.map(|owned| &owned.surface))
+            .any(|page| page.read(cx).has_keyboard())
     }
 
     pub(crate) fn restore_show(&mut self, show: Option<AgentShow>, cx: &mut Context<Self>) {
